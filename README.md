@@ -4,6 +4,10 @@ Public test datasets for the [PMBB nf-toolkit](https://github.com/PMBB-Informati
 
 Every toolkit pipeline must have a public test dataset that runs its main path end to end on a GitHub-hosted runner (overhaul plan P22 / §7a). The pipeline repo holds the dataset under `tests/data/` when it is smaller than about 50 MB. Larger datasets go here: the files are published as **release assets**, and pipeline CI downloads and caches them.
 
+## Inventory
+
+[`inventory/`](inventory/README.md) lists every test input and reference dataset the pipelines need: 51 datasets and 125 pipeline usages, each with its source, licence, size, build recipe and where its CI version should live. It is the backlog for this repo. Only rows with `storage = shared test-data repo release asset` are built here; the rest live in the pipeline repos.
+
 ## What belongs here
 
 - Subsets of public references, such as 1000 Genomes chr22.
@@ -26,7 +30,7 @@ datasets/
 
 `.gitignore` keeps data out of git. It ignores `datasets/*/out/`, so write build output there, and it ignores common genomic and archive formats anywhere in the repo, including every `*.gz` file. To commit a small file that is caught by these rules, such as a gene-location file, add an exception to `.gitignore` (`!datasets/<name>/<file>.gz`) or use `git add -f`.
 
-Each dataset gets its own release, tagged `<dataset-name>-v<N>`, such as `1kg-chr22-subset-v1`. Releases are never edited after publication. To change a dataset, publish `-v<N+1>` and bump the pipelines that use it.
+The dataset name is the inventory's `dataset_id` in lower case with hyphens, so `CORE_1KG_HG38_CHR22_GENO` is built in `datasets/core-1kg-hg38-chr22-geno/`. Each dataset gets its own release, tagged `<dataset-name>-v<N>`, such as `core-1kg-hg38-chr22-geno-v1`. Releases are never edited after publication. To change a dataset, publish `-v<N+1>` and bump the pipelines that use it.
 
 ## Using a dataset from pipeline CI
 
@@ -35,10 +39,10 @@ Each dataset gets its own release, tagged `<dataset-name>-v<N>`, such as `1kg-ch
   id: testdata
   with:
     path: tests/data/external
-    key: 1kg-chr22-subset-v1
+    key: core-1kg-hg38-chr22-geno-v1
 - if: steps.testdata.outputs.cache-hit != 'true'
   run: |
-    gh release download 1kg-chr22-subset-v1 \
+    gh release download core-1kg-hg38-chr22-geno-v1 \
       --repo PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data \
       --dir tests/data/external
     (cd tests/data/external && sha256sum -c SHA256SUMS)
@@ -52,12 +56,13 @@ Each pipeline lists the dataset it uses in the feasibility entry in its own `tes
 
 ## Adding a dataset
 
-1. Create `datasets/<name>/` with `build.sh` and `PROVENANCE.md`.
+1. Pick a row from `inventory/datasets.csv`. Create `datasets/<name>/` with `build.sh` (following the row's `build_recipe`) and `PROVENANCE.md`.
 2. Run `build.sh` and check that the output fits runner limits. A standard runner has about 14 GB of free disk and a 6 h job limit. CI `core` tests should use far less.
 3. Write `SHA256SUMS`, then commit.
 4. Publish the release: `gh release create <name>-v1 <files> SHA256SUMS --notes-file datasets/<name>/PROVENANCE.md`.
+5. Update the row in `inventory/src/datasets_rows.py` (`current_status`, `current_location`) and run `python3 inventory/src/build.py`.
 
-See [TODO.md](TODO.md) for the datasets still to build.
+See [TODO.md](TODO.md) for repo setup and open questions.
 
 ## Licence
 
