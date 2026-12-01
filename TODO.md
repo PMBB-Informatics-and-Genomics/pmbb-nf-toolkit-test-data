@@ -19,7 +19,7 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 
 ## Open decisions
 
-- [ ] Small-dataset limit: the inventory's `storage` column says "in pipeline repo (< ~10 MB)", but the overhaul plan (M6) and this README say about 50 MB. Pick one and update the other.
+- [x] Small-dataset limit: 50 MB total per in-repo dataset (decided 2026-12-01; inventory README and overhaul plan updated).
 - [ ] VEP cache licence and redistribution terms for a cut-down cache.
 - [ ] PRS-CSx LD panels: redistribution terms are unstated. Ask the authors or fetch from the Broad mirror.
 - [ ] PGS Catalog score licences: pick a score with a permissive licence.
