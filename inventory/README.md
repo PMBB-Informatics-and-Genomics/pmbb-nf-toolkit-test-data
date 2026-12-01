@@ -48,7 +48,7 @@ Out of scope: Biofilter_Wrapper as its own pipeline (it appears here only as `RE
 | `redistributable` | Can we commit it, or a subset, to a public repo? | yes · no · unclear |
 | `full_size_approx` | Size of the full upstream resource | free text |
 | `test_size_approx` | Expected size of the CI version | free text |
-| `storage` | Where the CI version should live | in pipeline repo (≤ 50 MB total) · shared test-data repo release asset · fetch + actions/cache · exceeds runner limits |
+| `storage` | Where the CI version should live. A dataset used by 2+ pipeline repos is always a release asset here (modules in one repo, e.g. the SAIGE family, count as one) | in pipeline repo (one pipeline only, ≤ 50 MB total) · shared test-data repo release asset · fetch + actions/cache · exceeds runner limits |
 | `ci_tier` | Which CI tier needs it (OVERHAUL_PLAN §7) | core · extended |
 | `build_recipe` | How to produce the CI version | free text |
 | `feasibility` | Confidence that the recipe works | high · med · low |
@@ -118,7 +118,7 @@ GitHub-hosted runner limits: about 14 GB free disk on standard runners (more on 
 
 ## Internal findings
 
-The audit also found problems in existing pipeline repos (committed data that must be replaced, large test data in git, untested options, stale references). Those notes, and the LPC path for every dataset, are kept in the private `pmbb-nf-toolkit-site` repo, not here.
+The audit also found problems in existing pipeline repos (large test data in git, untested options, stale references). Those notes, and the LPC path for every dataset, are kept in the private `pmbb-nf-toolkit-site` repo, not here.
 
 ## Importing into Notion
 

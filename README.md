@@ -2,7 +2,7 @@
 
 Public test datasets for the [PMBB nf-toolkit](https://github.com/PMBB-Informatics-and-Genomics) pipelines that are too large to keep inside a pipeline repo.
 
-Every toolkit pipeline must have a public test dataset that runs its main path end to end on a GitHub-hosted runner (overhaul plan P22 / §7a). The pipeline repo holds the dataset under `tests/data/` when it is 50 MB or less in total. Larger datasets go here: the files are published as **release assets**, and pipeline CI downloads and caches them.
+Every toolkit pipeline must have a public test dataset that runs its main path end to end on a GitHub-hosted runner (overhaul plan P22 / §7a). The pipeline repo holds the dataset under `tests/data/` only when that pipeline alone uses it and it is 50 MB or less in total. Larger datasets, and any dataset two or more pipeline repos use, go here. Before building anything new, check `inventory/` and the other pipeline repos for an existing dataset to reuse (overhaul plan §7a, "Reuse before you build"). Their files are published here as **release assets**, and pipeline CI downloads and caches them.
 
 ## Inventory
 

@@ -44,7 +44,7 @@ rows = [
 ("Plink_Clump", WB, "BIOFILTER_POSITIONS", "biofilter_loki", "REF_LOKI_DB", E, RF, "test_config_plink1_and_plink2_with_annot needs LPC loki.db"),
 ("Plink_Clump", WB, "gwas_catalog_lookup", "gwas_catalog_lookup (wget during run)", "REF_GWAS_CATALOG", E, RF, "Downloads the full catalog at runtime; mock it, or pin a trait-filtered snapshot"),
 # ---------------- VEP
-("VEP", WB, "run_vep_plugin", "input_directory/input_prefix/chunk/input_suffix", "SYN_VEP_INPUT_VCF", R, TI, "Replaces the current VEP test VCFs, which cannot be published"),
+("VEP", WB, "run_vep_plugin", "input_directory/input_prefix/chunk/input_suffix", "SYN_VEP_INPUT_VCF", R, TI, "Optional replacement for the current VEP test VCFs (reviewed 2026-12-01, OK to publish)"),
 ("VEP", WB, "run_vep_plugin", "chunks_file/batches_file", "SYN_VEP_INPUT_VCF", R, TI, "Small text files that ship with the VCF fixture"),
 ("VEP", WB, "run_vep_plugin", "vep_data_directory (cache)", "REF_VEP_CACHE", R, RF, "v113 GRCh38 to match the container; --everything"),
 ("VEP", WB, "run_vep_plugin", "fastas/Homo_sapiens_assembly38_nochr.fasta", "REF_GRCH38_FASTA", R, RF, "--fasta and --hgvs are always passed"),
