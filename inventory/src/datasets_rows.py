@@ -28,7 +28,7 @@ d(dataset_id="CORE_SIM_SUMSTATS_CHR22", name="Simulated chr22 GWAS sumstats with
   current_status="missing", current_location="", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
   full_size_approx="n/a", test_size_approx="1-5 MB", storage="shared test-data repo release asset", ci_tier="core",
   build_recipe="Option A: run Plink_2.0_GWAS on CORE_1KG + CORE_SIM_PHENO_COVAR (chained, real LD). Option B: draw z ~ MVN(sqrt(N)*R*beta, R) with R from fixture LD (works for any N). Use B for LDSC/Popcorn, which need large N",
-  feasibility="high", blocker="n", notes="Feeds every post-GWAS module, PRScsx, and S-PrediXcan. LDSC h2 on one chromosome is noisy, so test structure and ranges, not values", verified="n/a")
+  feasibility="high", blocker="n", notes="Feeds every post-GWAS module, PRScsx, and S-PrediXcan. LDSC h2 on one chromosome is noisy, so test structure and ranges, not values. Real sumstats from the GWAS Catalog or Open Targets (CC0) are also fine where known h2/rg is not needed", verified="n/a")
 
 d(dataset_id="SYN_GWAS_SUMSTATS_HM3", name="Simulated sumstats on HapMap3 b38 chr21/22 positions (existing)",
   description="POP1-3 and AFR/EAS/EUR x 4 phenotypes, 1,000 SNPs on each of chr21/22, real HapMap3 rsIDs/positions, simulated statistics",
@@ -156,7 +156,7 @@ d(dataset_id="SYN_VEP_INPUT_VCF", name="Public chr22 sites-only VCF for VEP (rep
   strategy="public subset", source_url="1000G 20190312 GRCh38 VCF or gnomAD v4.1 sites (https://gnomad.broadinstitute.org) + ClinVar", license="open (IGSR / gnomAD CC0 / ClinVar public domain)", redistributable="yes",
   full_size_approx="n/a", test_size_approx="<1 MB", storage="in pipeline repo", ci_tier="core",
   build_recipe="bcftools view -G -r chr22:<window> on the 1000G GRCh38 VCF; strip INFO; add ClinVar P/LP sites in the window; split into 2-3 chunks",
-  feasibility="high", blocker="n", notes="Optional: replace with a synthetic VCF on the shared chr22 window so VEP chains with the core fixtures", verified="y")
+  feasibility="high", blocker="n", notes="The existing VEP variant-site lists are fine to keep and publish (Zach, 2026-12-01/02). Replacing them is optional, only so VEP chains with the core fixtures on the shared chr22 window", verified="y")
 
 d(dataset_id="SYN_VEP_PLUGIN_OUTPUTS", name="Synthetic VEP plugin / annotated-TSV stand-ins",
   description="Small files with the exact column layout of CADD, dbNSFP (incl. REVEL), SpliceAI and LOFTEE annotations for the SYN_VEP_INPUT_VCF variants, with fabricated scores. Also mock VEP tab outputs for combine/merge/make_group_files unit tests",
@@ -210,9 +210,9 @@ d(dataset_id="REF_VEP_CADD", name="CADD v1.7 GRCh38 (SNVs + gnomAD r4 indels)",
   current_status="exists only on LPC", current_location="LPC (path in the private site repo)",
   strategy="synthetic", source_url="https://krishna.gs.washington.edu/download/CADD/v1.7/GRCh38/",
   license="free for non-commercial use; do not redistribute", redistributable="no", full_size_approx="SNVs 81 GB (no-anno) / larger inclAnno; indels 1.2 GB", test_size_approx="1 Mb region ~1 MB",
-  storage="in pipeline repo", ci_tier="core",
+  storage="instructions only", ci_tier="core",
   build_recipe="Core: synthetic stand-in in SYN_VEP_PLUGIN_OUTPUTS. Extended: tabix -h <remote URL> chr22:<window> fetched at run time (tabix supports remote HTTP)",
-  feasibility="high", blocker="n", notes="Strategy is synthetic for the committed file; a fetch-on-the-fly real-data check is optional in the extended tier", verified="y")
+  feasibility="high", blocker="n", notes="Strategy is synthetic for the committed file; a fetch-on-the-fly real-data check is optional in the extended tier. Real data: DOWNLOAD.md in this repo (provider page or short steps), never a release asset; CI uses the synthetic stand-in in SYN_VEP_PLUGIN_OUTPUTS (in pipeline repo)", verified="y")
 
 d(dataset_id="REF_VEP_CLINVAR", name="ClinVar GRCh38 VCF",
   description="clinvar.vcf.gz used as VEP --custom (CLNSIG, CLNREVSTAT, CLNDN)",
@@ -229,9 +229,9 @@ d(dataset_id="REF_VEP_DBNSFP", name="dbNSFP (4.9a academic) GRCh38",
   current_status="exists only on LPC", current_location="LPC (path in the private site repo)",
   strategy="synthetic", source_url="https://www.dbnsfp.org",
   license="academic CC BY-NC-ND 4.0 (no derivatives); commercial licence paid", redistributable="no", full_size_approx="~35-45 GB", test_size_approx="synthetic <500 KB",
-  storage="in pipeline repo", ci_tier="core",
+  storage="instructions only", ci_tier="core",
   build_recipe="Synthetic stand-in with the dbNSFP 4.9a header and only the columns the plugin config requests (in SYN_VEP_PLUGIN_OUTPUTS)",
-  feasibility="high", blocker="n", notes="No-derivatives licence rules out even a chr22 slice in a public repo. No reliable remote-tabix host", verified="y")
+  feasibility="high", blocker="n", notes="No-derivatives licence rules out even a chr22 slice in a public repo. No reliable remote-tabix host. Real data: DOWNLOAD.md in this repo (provider page or short steps), never a release asset; CI uses the synthetic stand-in in SYN_VEP_PLUGIN_OUTPUTS (in pipeline repo)", verified="y")
 
 d(dataset_id="REF_VEP_GNOMAD_EXOMES", name="gnomAD v4 exomes (gnomADc tabbed)",
   description="gnomad.ch.exomesv4.tabbed.tsv.gz for the gnomADc plugin (custom tabbed derivative of gnomAD v4 exomes)",
@@ -259,9 +259,9 @@ d(dataset_id="REF_VEP_SPLICEAI", name="SpliceAI precomputed raw scores (snv, ind
   current_status="exists only on LPC", current_location="LPC (path in the private site repo)",
   strategy="synthetic", source_url="Illumina BaseSpace (login required)",
   license="Illumina: free for academic/non-profit only; no redistribution", redistributable="no", full_size_approx="tens of GB", test_size_approx="synthetic <200 KB",
-  storage="in pipeline repo", ci_tier="core",
+  storage="instructions only", ci_tier="core",
   build_recipe="Synthetic VCF with the SpliceAI INFO header (ALLELE|SYMBOL|DS_AG|DS_AL|DS_DG|DS_DL|DP_*) for fixture variants (in SYN_VEP_PLUGIN_OUTPUTS)",
-  feasibility="high", blocker="n", notes="No anonymous download, so fetch-on-the-fly is not possible", verified="y")
+  feasibility="high", blocker="n", notes="No anonymous download, so fetch-on-the-fly is not possible. Real data: DOWNLOAD.md in this repo (provider page or short steps), never a release asset; CI uses the synthetic stand-in in SYN_VEP_PLUGIN_OUTPUTS (in pipeline repo)", verified="y")
 
 d(dataset_id="REF_1KG_HG38_PLINK", name="1000G Phase 3 hg38 per-superpopulation PLINK (production LD reference)",
   description="Full per-ancestry, per-chromosome biallelic deduplicated bfiles ({ANC}/{ANC}.chr{N}.snp.biallelic.dedup). This is the production version of CORE_1KG_HG38_CHR22_GENO",
@@ -424,13 +424,12 @@ d(dataset_id="REF_SCRNA_ATLAS", name="Single-cell reference atlas (h5ad) for scD
 d(dataset_id="REF_MR_EXPOSURE_GWAS", name="MR exposure/outcome GWAS instruments",
   description="Exposure and outcome sumstats for nominated traits (from LDSC rg)",
   data_category="GWAS/ExWAS sumstats", file_formats="tsv", genome_build="GRCh38", ancestries="EUR;AFR",
-  current_status="missing", current_location="", strategy="synthetic",
-  source_url="(CI: simulated) ; real: OpenGWAS https://api.opengwas.io (JWT required) or GWAS Catalog sumstats (CC0)",
-  license="ours (synthetic); OpenGWAS terms", redistributable="yes", full_size_approx="n/a", test_size_approx="<1 MB",
+  current_status="missing", current_location="", strategy="public subset",
+  source_url="NHGRI-EBI GWAS Catalog harmonised summary statistics https://www.ebi.ac.uk/gwas/downloads/summary-statistics ; Open Targets Platform/Genetics https://platform.opentargets.org/downloads",
+  license="GWAS Catalog: CC0 for most deposited sumstats (check each study); Open Targets: CC0", redistributable="yes", full_size_approx="hundreds of MB per study", test_size_approx="<1 MB",
   storage="in pipeline repo", ci_tier="core",
-  build_recipe="Simulate exposure+outcome sumstats from CORE_1KG with a known causal effect; optional manual job pulls real instruments once and commits a small TSV",
-  feasibility="high", blocker="n", notes="OpenGWAS is unsuitable for CI: 14-day tokens and IP blocks after rate-limit errors", verified="y")
-
+  build_recipe="Pick two CC0 studies (exposure + outcome) from the GWAS Catalog harmonised files (or Open Targets), slice to the shared chr22 window and the columns MR needs, record the study accessions in PROVENANCE.md. Optional: a simulated pair from CORE_1KG with a known causal effect for exact-value asserts",
+  feasibility="high", blocker="n", notes="No account needed (unlike OpenGWAS, whose 14-day tokens and rate-limit IP blocks rule it out). Real sumstats from these public databases are fine for any sumstats fixture", verified="n")
 d(dataset_id="REF_PHECODE_DEFINITIONS", name="Phecode descriptions/categories and ICD->phecode maps",
   description="PHENO, DESCRIPTION, CATEGORY CSV for SAIGE PheWAS plots/report; ICD9/ICD10-CM->phecode maps (1.2 and X) for making phecode inputs",
   data_category="EHR/OMOP tables", file_formats="csv", genome_build="n/a", ancestries="n/a",

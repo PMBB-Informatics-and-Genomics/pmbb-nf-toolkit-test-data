@@ -1,6 +1,6 @@
 # TODO
 
-The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.csv). Build the rows with `storage = shared test-data repo release asset` here. This file tracks only repo setup and open decisions.
+The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.csv). Build the rows with `storage = shared test-data repo release asset` here, and write `DOWNLOAD.md` + `PROVENANCE.md` (no data) for rows with `storage = instructions only`. This file tracks only repo setup and open decisions.
 
 ## Repo setup
 

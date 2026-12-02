@@ -13,7 +13,8 @@ The repo is private for now and goes public in Phase 2, before pipeline CI fetch
 - **Releases are immutable.** To change a dataset, publish `<name>-v<N+1>` and bump the pipelines that use it. Never edit or replace assets on an existing release.
 - `build.sh` must be deterministic: pin source versions/URLs, seed every random step, and fail on error (`set -euo pipefail`). Record every source, licence, version and step in `PROVENANCE.md`.
 - Pick the CI version with the inventory's strategy ladder (`inventory/README.md`): synthetic → public subset → toy-built-from-public → public full → fetch-on-the-fly.
-- **Data we can't redistribute** (licence forbids it, or the provider requires users to make an account to download): never publish it or a subset of it as a release asset. CI uses a synthetic stand-in with identical headers. For users who want the real data, the dataset folder has a `DOWNLOAD.md` that either links the provider's own download page or gives a short set of steps (≤ 5: make an account, accept terms, which file to fetch, where to put it, then run `build.sh <downloaded file>`). See README "Data we can't redistribute".
+- **Data we can't redistribute** (licence forbids it, or the provider requires users to make an account to download): never publish it or a subset of it as a release asset. CI uses a synthetic stand-in with identical headers. For users who want the real data, the dataset folder has a `DOWNLOAD.md` that either links the provider's own download page or gives a short set of steps (≤ 5: make an account, accept terms, which file to fetch, where to put it, then run `build.sh <downloaded file>`). Inventory value: `storage = instructions only`. See README "Data we can't redistribute".
+- Real GWAS sumstats: public databases that need no account (NHGRI-EBI GWAS Catalog, Open Targets; prefer CC0) are fine. Not OpenGWAS (account tokens, IP blocks).
 - Inventory: edit `inventory/src/*_rows.py`, then run `python3 inventory/src/build.py`. Never hand-edit the generated CSVs, and never hand-edit `pipelines` / `n_pipelines` / `n_usages` (computed from usage).
 - When a dataset is added or its status changes, update its inventory row (`current_status`, `current_location`) and tick or add items in `TODO.md`.
 
@@ -21,7 +22,7 @@ The repo is private for now and goes public in Phase 2, before pipeline CI fetch
 - `README.md` - purpose, layout, naming, CI usage snippet, how to add a dataset
 - `TODO.md` - repo setup, pre-public checklist, open licence decisions
 - `inventory/` - test data inventory (backlog for this repo)
-  - `datasets.csv` - one row per dataset (51); build only rows with `storage = shared test-data repo release asset`
+  - `datasets.csv` - one row per dataset (51); build rows with `storage = shared test-data repo release asset`; `instructions only` rows get `DOWNLOAD.md` + `PROVENANCE.md` here, no data
   - `usage.csv` - one row per pipeline × module × param × dataset (125)
   - `src/build.py`, `src/datasets_rows.py`, `src/usage_rows.py` - source of truth for the CSVs
 - `datasets/<name>/` - one folder per dataset; `<name>` = `dataset_id` lower-cased with hyphens (`CORE_1KG_HG38_CHR22_GENO` → `core-1kg-hg38-chr22-geno`)

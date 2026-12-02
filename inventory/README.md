@@ -48,7 +48,7 @@ Out of scope: Biofilter_Wrapper as its own pipeline (it appears here only as `RE
 | `redistributable` | Can we commit it, or a subset, to a public repo? | yes · no · unclear |
 | `full_size_approx` | Size of the full upstream resource | free text |
 | `test_size_approx` | Expected size of the CI version | free text |
-| `storage` | Where the CI version should live. A dataset used by 2+ pipeline repos is always a release asset here (modules in one repo, e.g. the SAIGE family, count as one) | in pipeline repo (one pipeline only, ≤ 50 MB total) · shared test-data repo release asset · fetch + actions/cache · exceeds runner limits |
+| `storage` | Where the CI version should live. A dataset used by 2+ pipeline repos is always a release asset here (modules in one repo, e.g. the SAIGE family, count as one) | in pipeline repo (one pipeline only, ≤ 50 MB total) · shared test-data repo release asset · fetch + actions/cache · exceeds runner limits · instructions only (can't be redistributed or needs a user account: this repo holds `DOWNLOAD.md` + `PROVENANCE.md`, never the data; CI uses a synthetic stand-in) |
 | `ci_tier` | Which CI tier needs it (OVERHAUL_PLAN §7) | core · extended |
 | `build_recipe` | How to produce the CI version | free text |
 | `feasibility` | Confidence that the recipe works | high · med · low |
@@ -111,7 +111,7 @@ The existing SAIGE extdata fixtures stay in place for mechanics tests, deduplica
 | **PredictDB / S-PrediXcan** | PrediXcan already has synthetic DBs. For real-format checks, take 1–3 GTEx v8 MASHR tissues, filter to chr22 with sqlite, and slice the covariance to match. CC BY 4.0. |
 | **scDRS** | The scDRS toy h5ad (597 KB, MIT) for core. A subsampled Tabula Sapiens tissue (CC BY 4.0) for extended. |
 | **Biofilter LOKI** | Never tested anywhere today. Build a tiny LOKI from gene-only sources, chr21–22, or stub `BIOFILTER_POSITIONS` in CI. Note that the Biofilter 4 bundle format differs from the 2.4.3 `loki.db` in our containers. |
-| **OpenGWAS** (MR) | Unsuitable for CI: tokens last 14 days and rate-limit errors can block the IP for a week. Simulate exposures, and optionally commit a one-time pull. |
+| **Real sumstats** (MR and others) | Take them from public databases that need no account: the NHGRI-EBI GWAS Catalog harmonised summary statistics or Open Targets (CC0; check each GWAS Catalog study's licence). Don't use OpenGWAS: tokens last 14 days and rate-limit errors can block the IP for a week. |
 | **Phecode maps** | PhecodeX has no licence. Keep toy CSVs in core and fetch at run time in extended until the licence is clarified. |
 
 GitHub-hosted runner limits: about 14 GB free disk on standard runners (more on larger runners) and 6 h per job. Zenodo, Dropbox and the Broad personal pages are unreliable from CI, so mirror anything we fetch into our own release assets.

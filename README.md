@@ -6,7 +6,7 @@ Every toolkit pipeline must have a public test dataset that runs its main path e
 
 ## Inventory
 
-[`inventory/`](inventory/README.md) lists every test input and reference dataset the pipelines need: 51 datasets and 125 pipeline usages, each with its source, licence, size, build recipe and where its CI version should live. It is the backlog for this repo. Only rows with `storage = shared test-data repo release asset` are built here; the rest live in the pipeline repos.
+[`inventory/`](inventory/README.md) lists every test input and reference dataset the pipelines need: 51 datasets and 125 pipeline usages, each with its source, licence, size, build recipe and where its CI version should live. It is the backlog for this repo. Rows with `storage = shared test-data repo release asset` are built here. Rows with `storage = instructions only` get a folder here with `DOWNLOAD.md` and `PROVENANCE.md` but no data (see "Data we can't redistribute"). The rest live in the pipeline repos.
 
 ## What belongs here
 
@@ -24,6 +24,9 @@ Some data can't be published here, even as a small subset. Either its licence fo
 - **CI uses a synthetic stand-in** with identical headers and formats (the inventory's strategy ladder, step 1), so pipeline tests never need the real data.
 - **Users who want the real data get instructions, not files.** The dataset folder has a `DOWNLOAD.md` instead of release assets. It either links the provider's own download page, or gives a short set of steps: make an account, accept the terms, which file to download, where to save it, and, if the pipeline needs a subset, `build.sh <downloaded file>` to cut it locally. Keep it to about five steps. If it needs more, link the provider's page instead of copying it, since copied steps go stale.
 - `PROVENANCE.md` still records the source, version and licence, and says why the data isn't redistributed.
+- In the inventory these rows have `storage = instructions only`.
+
+Public databases that need no account are fine to subset. For example, GWAS summary statistics can come from the NHGRI-EBI GWAS Catalog or Open Targets (check each study's licence; prefer CC0).
 
 ## Layout
 

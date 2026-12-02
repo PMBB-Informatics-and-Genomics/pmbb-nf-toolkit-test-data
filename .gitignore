@@ -40,6 +40,10 @@ work/
 .nf-test/
 results/
 
+# Python bytecode
+__pycache__/
+*.pyc
+
 # Logs and editor / OS cruft
 *.log
 .vscode/
