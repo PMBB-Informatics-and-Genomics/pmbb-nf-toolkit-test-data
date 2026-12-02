@@ -16,6 +16,15 @@ Every toolkit pipeline must have a public test dataset that runs its main path e
 
 **Never add anything derived from PMBB data**, not even summary-level data, and not even while this repo is private. Git history and release assets become public when the repo does.
 
+## Data we can't redistribute
+
+Some data can't be published here, even as a small subset. Either its licence forbids redistribution (CADD, SpliceAI and dbNSFP, for example), or the provider requires each user to make their own account and download it themselves. For such data:
+
+- **Never publish it, or any subset of it, as a release asset.**
+- **CI uses a synthetic stand-in** with identical headers and formats (the inventory's strategy ladder, step 1), so pipeline tests never need the real data.
+- **Users who want the real data get instructions, not files.** The dataset folder has a `DOWNLOAD.md` instead of release assets. It either links the provider's own download page, or gives a short set of steps: make an account, accept the terms, which file to download, where to save it, and, if the pipeline needs a subset, `build.sh <downloaded file>` to cut it locally. Keep it to about five steps. If it needs more, link the provider's page instead of copying it, since copied steps go stale.
+- `PROVENANCE.md` still records the source, version and licence, and says why the data isn't redistributed.
+
 ## Layout
 
 The git tree holds the recipe and the provenance for each dataset. The data files themselves are release assets.
@@ -26,6 +35,7 @@ datasets/
     build.sh          # rebuilds the dataset from its public sources, deterministically
     PROVENANCE.md     # sources, URLs, licences, versions, and the steps applied
     SHA256SUMS        # checksums of the published release assets
+    DOWNLOAD.md       # only for data we can't redistribute (see "Data we can't redistribute")
 ```
 
 `.gitignore` keeps data out of git. It ignores `datasets/*/out/`, so write build output there, and it ignores common genomic and archive formats anywhere in the repo, including every `*.gz` file. To commit a small file that is caught by these rules, such as a gene-location file, add an exception to `.gitignore` (`!datasets/<name>/<file>.gz`) or use `git add -f`.
