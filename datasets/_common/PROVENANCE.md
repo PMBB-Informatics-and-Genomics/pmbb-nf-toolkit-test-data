@@ -8,6 +8,7 @@ BUILD_PLAN step 1, decision D1. These are small text files committed to git (not
 | `backbone_chr22_hm3.bed` | chr22 HapMap3 backbone: every biallelic PASS SNP in the Broad HapMap 3.3 hg38 VCF on chr22. Columns: chrom, start (POS-1), end (POS), rsID | 47,553 |
 | `samples.tsv` | 500 unrelated 1000 Genomes 30x samples, 100 per superpopulation (50 male + 50 female). Columns: sample, population, superpopulation, sex (`male`/`female`) | 500 |
 | `panel_checks.md` | Output of the D1 checks (`build_panel.sh --check`) | — |
+| `1kg_panel.manifest.tsv` | Record counts and content sha256 of the shared 1000G subset (`fetch_1kg_panel.sh`, below) | — |
 
 Rebuild: `conda activate nftk-test-data && datasets/_common/build_panel.sh` (add `--check` to rerun the D1 checks, `--verify` to rebuild into a temp dir and `cmp` against the committed files). Outputs are sorted plain text and byte-identical across rebuilds (verified 2026-12-02). Downloads are cached in `datasets/_common/cache/panel/` (gitignored).
 
@@ -32,3 +33,22 @@ Only `samples.tsv` and `backbone_chr22_hm3.bed` contain derived upstream content
 2. `backbone_chr22_hm3.bed`: `bcftools view -r chr22` on the remote HapMap 3.3 hg38 VCF → `bcftools view -f PASS -m2 -M2 -v snps` → `bcftools query -f '%CHROM\t%POS0\t%END\t%ID\n'` → `sort -k1,1 -k2,2n -k4,4 -u`. No MAF filter here: the genotype build applies its own filters after intersecting with 1000G.
 3. `samples.tsv`: `scripts/select_samples.py` takes the 2,504 phase-3 unrelated samples (drops any whose parent is also in the set: none), and per superpopulation × sex ranks samples by `sha256("nftk-panel-v1:<sample>")` and keeps the first 50. No RNG library, so the choice does not depend on numpy/python versions. Sorted by superpopulation, population, sample. Then checks that all 500 are in the 30x phased VCF header.
 4. `--check`: slices ClinVar and the 1000G 30x VCFs to the panel with remote tabix (1000G restricted to the 500 samples, records with AC > 0), downloads the GTF, GWAS Catalog and GTEx eGene lists, and runs `scripts/panel_checks.py` (python `-I`) → `panel_checks.md`. Exits non-zero if any D1 check fails.
+
+## Shared 1000G 30x subset (`fetch_1kg_panel.sh`, BUILD_PLAN step 2, DECISIONS.md D2)
+
+`cache/1kg_panel/1kGP_30x_panel500.vcf.gz` (+ `.tbi`, gitignored) is the starting point for every genotype-based dataset. It is not published by itself; datasets built from it are.
+
+| Source | URL | Version / date | Licence |
+|---|---|---|---|
+| 1000 Genomes 30x phased SNV/INDEL/SV panel (NYGC, GRCh38) | `http://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr{1,2,10,19,22}.filtered.SNV_INDEL_SV_phased_panel.vcf.gz` (+ `.tbi`) | 20220422 data collection; files dated 2022-04-25 (chr22: 445,701,977 bytes) | IGSR / 1000 Genomes: open, no embargo, redistribution allowed (cite Byrska-Bishop et al. 2022, Cell) |
+
+Steps (`conda activate nftk-test-data && datasets/_common/fetch_1kg_panel.sh`; `--force` rebuilds, `--verify` rebuilds into a temp dir and diffs against `1kg_panel.manifest.tsv`):
+
+1. For each chromosome in `regions.bed`: `bcftools view -R <regions> --regions-overlap pos -S <500 samples>` on the remote indexed VCF (only the indexed chunks are read).
+2. chr22 backbone: stream the chr22 file once, `bcftools view -T <HapMap3 positions outside R6/R7> -v snps -S <500 samples>`.
+3. On every part: `bcftools annotate -x ^INFO/CM` (drop full-panel population tags), `bcftools +fill-tags -t AC,AN,AF` (recompute on the 500 samples), `bcftools view -c1` (drop records monomorphic in the 500).
+4. `bcftools concat -a` (parts are disjoint by position) → bgzip → `tabix -p vcf`.
+
+Every bcftools call uses `--no-version`, so the header has no command lines, dates or paths. Determinism is checked on content: `content_sha256` is the sha256 of `bcftools view --no-version -Ov` output (header + records), not the `.gz` bytes. Rebuilds gave the same manifest (2026-12-02).
+
+Result: 214,179 records × 500 samples (185,520 SNVs, 28,423 indels, 236 symbolic SVs; 6,463 positions with several split multiallelic records); 46,404 of the 47,553 backbone positions have a polymorphic SNP record; 16.7 MB.

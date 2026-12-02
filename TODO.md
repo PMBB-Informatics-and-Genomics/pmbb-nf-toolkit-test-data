@@ -9,7 +9,7 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 - [x] Pick the shared region: a panel of 7 regions + a chr22 backbone instead of one chr22 window (D1 in `docs/DECISIONS.md`, 2026-12-02). Final coordinates are checked in BUILD_PLAN step 1.
 - [x] Build plan step 1: finalise `datasets/_common/regions.bed`, `backbone_chr22_hm3.bed`, `samples.tsv` (2026-12-02; `build_panel.sh`, D1.1–D1.6 in `docs/DECISIONS.md`).
 - [ ] Step 9 follow-up: confirm PredictDB MASHR model genes per panel region (D1.6 used GTEx v8 eGenes as a proxy because Zenodo blocked this network).
-- [ ] Build plan step 2: `datasets/_common/` downloader that subsets 1000G 30x to the panel once, for the other datasets to reuse.
+- [x] Build plan step 2: `datasets/_common/fetch_1kg_panel.sh` subsets 1000G 30x to the panel + backbone + 500 samples once, into `datasets/_common/cache/1kg_panel/` (2026-12-02; D2 in `docs/DECISIONS.md`, counts in `datasets/_common/1kg_panel.manifest.tsv`).
 - [x] `build-dataset` workflow: builds one dataset on a runner, checks `SHA256SUMS`, optionally publishes the release (2026-12-02).
 - [ ] Optional: a scheduled run of `build-dataset` over all datasets, so that the recipes keep working.
 - [ ] Optional: a CI job that runs `inventory/src/build.py` and the overhaul scrub check on every push.
