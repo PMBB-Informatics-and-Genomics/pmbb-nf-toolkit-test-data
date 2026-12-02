@@ -7,7 +7,8 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 - [x] Replace `.gitignore` (was the Visual Studio template). Built data and genomic formats are now ignored, so data reaches only release assets, never git.
 - [x] Move the test data inventory here from the workbench, with LPC paths and internal findings removed.
 - [x] Pick the shared region: a panel of 7 regions + a chr22 backbone instead of one chr22 window (D1 in `docs/DECISIONS.md`, 2026-12-02). Final coordinates are checked in BUILD_PLAN step 1.
-- [ ] Build plan step 1: finalise `datasets/_common/regions.bed`, `backbone_chr22_hm3.bed`, `samples.tsv`.
+- [x] Build plan step 1: finalise `datasets/_common/regions.bed`, `backbone_chr22_hm3.bed`, `samples.tsv` (2026-12-02; `build_panel.sh`, D1.1–D1.6 in `docs/DECISIONS.md`).
+- [ ] Step 9 follow-up: confirm PredictDB MASHR model genes per panel region (D1.6 used GTEx v8 eGenes as a proxy because Zenodo blocked this network).
 - [ ] Build plan step 2: `datasets/_common/` downloader that subsets 1000G 30x to the panel once, for the other datasets to reuse.
 - [x] `build-dataset` workflow: builds one dataset on a runner, checks `SHA256SUMS`, optionally publishes the release (2026-12-02).
 - [ ] Optional: a scheduled run of `build-dataset` over all datasets, so that the recipes keep working.

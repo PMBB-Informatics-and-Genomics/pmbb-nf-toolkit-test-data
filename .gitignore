@@ -33,6 +33,10 @@ datasets/_common/cache/
 *.tgz
 *.zip
 
+# Committed panel definition (BUILD_PLAN step 1): small text files, rebuilt by datasets/_common/build_panel.sh
+!datasets/_common/regions.bed
+!datasets/_common/backbone_chr22_hm3.bed
+
 # Nextflow / nf-test leftovers from trying datasets locally
 work/
 .nextflow/
