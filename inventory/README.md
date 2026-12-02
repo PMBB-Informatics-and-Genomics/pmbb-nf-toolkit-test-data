@@ -84,7 +84,7 @@ These fixtures cover most pipelines. Build them once and publish them as release
 
 | Fixture | Approx. size | Used by |
 |---|---|---|
-| `CORE_1KG_HG38_CHR22_GENO`: about 500 1000G samples across 5 superpopulations, a chr22 window, in bed, pgen, bgen and dosage VCF, also split per ancestry | 5–20 MB | Plink2 GWAS, SAIGE, Plink2 Score, PRScsx validation, Clump LD, PrediXcan (optional), and every post-GWAS LD use (locus, LDSC, MAGMA, SMR, MR, MESuSiE, Popcorn) |
+| `CORE_1KG_HG38_PANEL_GENO` (was `…_CHR22_…`): 500 1000G samples across 5 superpopulations, the region panel + chr22 backbone, in bed, pgen, bgen and dosage VCF, also split per ancestry | 5–20 MB | Plink2 GWAS, SAIGE, Plink2 Score, PRScsx validation, Clump LD, PrediXcan (optional), and every post-GWAS LD use (locus, LDSC, MAGMA, SMR, MR, MESuSiE, Popcorn) |
 | `CORE_SIM_PHENO_COVAR`: planted causal variants, PCs, cohorts, survival and exposure columns | < 1 MB | Plink2 GWAS, SAIGE family |
 | `CORE_SIM_SUMSTATS_CHR22`: multi-ancestry, several traits with known h2/rg, standard schema | 1–5 MB | All post-GWAS modules, PRScsx, GWAMA → munging |
 | `REF_GRCH38_FASTA` + `REF_VEP_CACHE` + `SYN_VEP_INPUT_VCF`, sliced to the **same chr22 window** | ~50–100 MB | VEP, and through `SYN_VEP_GROUP_FILES_CHR22` also SAIGE ExWAS/SGBP and ExWAS meta |

@@ -3,19 +3,19 @@ D = []
 def d(**k): D.append(k)
 
 # ======================= CORE SHARED FIXTURES (proposed) =======================
-d(dataset_id="CORE_1KG_HG38_CHR22_GENO", name="1000G hg38 chr22 multi-ancestry genotype fixture",
-  description="Proposed shared core fixture: ~500 unrelated 1000G samples (about 100 each AFR/AMR/EAS/EUR/SAS) x a 5-10 Mb chr22 window, biallelic SNPs with MAF>1%, IDs chr:pos:ref:alt. Shipped as bed/bim/fam and pgen/pvar/psam, plus a bgen and a DS-format VCF so SAIGE and PrediXcan can use it. Also split per ancestry as {ANC}/{ANC}.chr22.snp.biallelic.dedup.* to match the post-GWAS layout. Serves as the LD reference for clump, LDSC, MAGMA, SMR, MR, MESuSiE and Popcorn",
-  data_category="genotypes", file_formats="bed/bim/fam; pgen/pvar/psam; bgen+bgi+sample; vcf.gz (GT+DS)", genome_build="GRCh38", ancestries="AFR;AMR;EAS;EUR;SAS",
-  current_status="missing", current_location="(LPC equivalent exists; path in the private site repo)",
-  strategy="public subset", source_url="https://www.cog-genomics.org/plink/2.0/resources (all_hg38 / chr22_hg38.pgen.zst, NYGC 3202); https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000_genomes_project/release/20190312_biallelic_SNV_and_INDEL/",
+d(dataset_id="CORE_1KG_HG38_PANEL_GENO", name="1000G 30x hg38 region-panel multi-ancestry genotype fixture",
+  description="Shared core fixture: 500 unrelated 1000G 30x samples (100 each AFR/AMR/EAS/EUR/SAS, 50 M/50 F; datasets/_common/samples.tsv) x the region panel R1-R7 (SNVs + indels, MAC>=3, split multiallelics kept as biallelic records) + the chr22 HapMap3 backbone (SNPs, MAF>=1%). 135,665 variants, phased, IDs chr:pos:ref:alt. Shipped as bed/bim/fam, pgen/pvar/psam, bgen 1.2 (8-bit, REF first) + bgi + sample, and a GT+DS VCF so SAIGE and PrediXcan can use it. Also split per ancestry as {ANC}/{ANC}.chr{N}.snp.biallelic.dedup.* (tarball) to match the post-GWAS layout. Serves as the LD reference for clump, LDSC, MAGMA, SMR, MR, MESuSiE and Popcorn",
+  data_category="genotypes", file_formats="bed/bim/fam; pgen/pvar/psam; bgen+bgi+sample; vcf.gz (GT+DS); tar.gz of per-superpop bfiles", genome_build="GRCh38", ancestries="AFR;AMR;EAS;EUR;SAS",
+  current_status="exists in repo", current_location="release core-1kg-hg38-panel-geno-v1",
+  strategy="public subset", source_url="http://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/ (NYGC 30x phased panel); https://storage.googleapis.com/gcp-public-data--broad-references/hg38/v0/hapmap_3.3.hg38.vcf.gz (backbone allele check)",
   license="IGSR open (no embargo); redistribution OK", redistributable="yes",
-  full_size_approx="chr22 pgen.zst 50 MiB; whole genome 3.16 GiB", test_size_approx="5-20 MB (all formats)",
+  full_size_approx="30x phased panel ~ 30 GB (chr22 446 MB)", test_size_approx="83 MB (all formats + per-superpop split)",
   storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="plink2 --pfile chr22_hg38 --keep <100/superpop, drop relateds> --chr 22 --from-bp/--to-bp <window> --snps-only just-acgt --max-alleles 2 --maf 0.01 --set-all-var-ids chr@:#:\\$r:\\$a; export bed/pgen/bgen-1.2/vcf dosage; split by superpop; checksum manifest",
-  feasibility="high", blocker="n", notes="Highest-leverage item: about 20 modules can use it. Include the HapMap3 b38 SNPs in the window so LDSC/PRScsx overlap", verified="y")
+  build_recipe="datasets/core-1kg-hg38-panel-geno/build.sh: from the shared subset (datasets/_common/fetch_1kg_panel.sh) drop symbolic SVs; R1-R7 MAC>=3; backbone = HapMap3 REF/ALT-matched SNPs MAF>=0.01; IDs chr:pos:ref:alt; plink2 -> pgen, bed, bgen-1.2 ref-first (+bgenix index), VCF GT+DS; per-superpop SNP-only single-record-position bfiles per chromosome; SHA256SUMS (byte-identical rebuild, --verify)",
+  feasibility="high", blocker="n", notes="Highest-leverage item: about 20 modules can use it. Decision D3 (docs/DECISIONS.md). Singletons/doubletons in R1-R7 dropped for the 100 MB size budget (PCSK9 Y142X, AC 1, is not in the fixture; C679X AC 4 and R46L AC 5 are). No per-chromosome split of the all-sample files (one plink2 --chr call)", verified="y")
 
 d(dataset_id="CORE_SIM_PHENO_COVAR", name="Simulated phenotypes/covariates for the 1KG fixture",
-  description="Binary, quantitative and time-to-event traits plus age, sex, PC1-10 and cohort columns for CORE_1KG_HG38_CHR22_GENO samples. Planted causal variants with known effects, and exposure columns for exposure PheWAS. Includes cohort 0/1 table, related list and sex-specific list",
+  description="Binary, quantitative and time-to-event traits plus age, sex, PC1-10 and cohort columns for CORE_1KG_HG38_PANEL_GENO samples. Planted causal variants with known effects, and exposure columns for exposure PheWAS. Includes cohort 0/1 table, related list and sex-specific list",
   data_category="phenotypes/covariates", file_formats="csv; txt", genome_build="n/a", ancestries="AFR;AMR;EAS;EUR;SAS",
   current_status="missing", current_location="", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
   full_size_approx="<1 MB", test_size_approx="<1 MB", storage="shared test-data repo release asset", ci_tier="core",
@@ -264,13 +264,13 @@ d(dataset_id="REF_VEP_SPLICEAI", name="SpliceAI precomputed raw scores (snv, ind
   feasibility="high", blocker="n", notes="No anonymous download, so fetch-on-the-fly is not possible. Real data: DOWNLOAD.md in this repo (provider page or short steps), never a release asset; CI uses the synthetic stand-in in SYN_VEP_PLUGIN_OUTPUTS (in pipeline repo)", verified="y")
 
 d(dataset_id="REF_1KG_HG38_PLINK", name="1000G Phase 3 hg38 per-superpopulation PLINK (production LD reference)",
-  description="Full per-ancestry, per-chromosome biallelic deduplicated bfiles ({ANC}/{ANC}.chr{N}.snp.biallelic.dedup). This is the production version of CORE_1KG_HG38_CHR22_GENO",
+  description="Full per-ancestry, per-chromosome biallelic deduplicated bfiles ({ANC}/{ANC}.chr{N}.snp.biallelic.dedup). This is the production version of CORE_1KG_HG38_PANEL_GENO",
   data_category="LD reference panel", file_formats="bed/bim/fam", genome_build="GRCh38", ancestries="ALL;AFR;AMR;EAS;EUR;SAS",
-  current_status="exists only on LPC", current_location="LPC (path in the private site repo)",
+  current_status="exists in repo", current_location="release core-1kg-hg38-panel-geno-v1 (core_1kg_hg38_panel.superpop_ld_ref.tar.gz; production copy on LPC, path in the private site repo)",
   strategy="public subset", source_url="https://www.cog-genomics.org/plink/2.0/resources",
-  license="IGSR open", redistributable="yes", full_size_approx="several GB", test_size_approx="see CORE_1KG_HG38_CHR22_GENO",
+  license="IGSR open", redistributable="yes", full_size_approx="several GB", test_size_approx="5.5 MB tar.gz (CI subset, inside CORE_1KG_HG38_PANEL_GENO release)",
   storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="Use CORE_1KG_HG38_CHR22_GENO in CI. Document the LPC build recipe (lift/dedup) so it can be reproduced publicly",
+  build_recipe="CI: the per-superpop tarball of the CORE_1KG_HG38_PANEL_GENO release ({ANC}/{ANC}.chr{1,2,10,19,22}.snp.biallelic.dedup.{bed,bim,fam}; SNPs only, positions with one record, MAC>=1 per superpop). Document the LPC build recipe (lift/dedup) so it can be reproduced publicly",
   feasibility="high", blocker="n", notes="Two LPC copies with different suffixes (databases.md vs config); pick one. Source here is 20130502 lifted; the plink2 all_hg38 set is NYGC 30x", verified="y")
 
 d(dataset_id="REF_HAPMAP3_B38", name="HapMap3 SNP set (b38 BED and LDSC w_hm3 snplist)",
@@ -407,7 +407,7 @@ d(dataset_id="REF_POPCORN_SCORES", name="Popcorn cross-population LD scores",
   source_url="https://github.com/brielin/Popcorn (test/ dir: EUR/EAS ref bfiles + test sumstats ~22 MB)",
   license="GPLv3 (per README; no licence file)", redistributable="unclear", full_size_approx="precomputed EUR-EAS on Dropbox (hundreds of MB)", test_size_approx="<5 MB",
   storage="in pipeline repo", ci_tier="core",
-  build_recipe="popcorn compute on CORE_1KG_HG38_CHR22_GENO EUR+AFR (minutes); or reuse the upstream test/ dir for a smoke test",
+  build_recipe="popcorn compute on CORE_1KG_HG38_PANEL_GENO EUR+AFR (minutes); or reuse the upstream test/ dir for a smoke test",
   feasibility="high", blocker="n", notes="Python port has old pinned dependencies; container needed", verified="y")
 
 d(dataset_id="REF_SCRNA_ATLAS", name="Single-cell reference atlas (h5ad) for scDRS",

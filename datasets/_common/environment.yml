@@ -11,5 +11,6 @@ dependencies:
   - bedtools
   - plink2
   - plink        # 1.9, for bed/bim/fam edge cases
+  - bgenix       # .bgi index for BGEN files (conda-forge)
   - curl
   - gh

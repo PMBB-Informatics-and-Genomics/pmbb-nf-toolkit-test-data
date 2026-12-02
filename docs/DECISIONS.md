@@ -86,3 +86,21 @@ ClinVar **2026-11-22** (`vcf_GRCh38/archive_2.0/2026/clinvar_20261122.vcf.gz`: t
 - **Determinism.** Every bcftools call runs with `--no-version`, so there are no command-line or date header lines and no local paths. The content hash is the sha256 of the decompressed VCF text, not the `.gz` bytes, which can change with the htslib version.
 
 **Result:** 214,179 records × 500 samples: 185,520 SNVs, 28,423 indels, 236 symbolic SVs. 16.7 MB bgzipped. Per part: chr1 16,458; chr2 31,770; chr10 31,172; chr19 54,569; chr22 regions 36,557; chr22 backbone 43,653.
+
+## D3 — Core genotype fixture: variant set, formats, layout (2026-12-02, agent, BUILD_PLAN step 3)
+
+**Decision:** `datasets/core-1kg-hg38-panel-geno/build.sh` builds one variant set from the shared subset (D2) and writes it in every format; release `core-1kg-hg38-panel-geno-v1`. Inventory `CORE_1KG_HG38_CHR22_GENO` renamed to **`CORE_1KG_HG38_PANEL_GENO`** (both `inventory/src/*_rows.py`). The same release serves `REF_1KG_HG38_PLINK` in CI through its per-superpopulation tarball. Details in the dataset's `PROVENANCE.md`.
+
+**Choices and why:**
+- **Symbolic SVs dropped** (236 records). PLINK/BGEN can't represent `<DEL>`/`<DUP>`/… usefully and no pipeline main path needs them.
+- **Split multiallelics kept as biallelic records** (3,976 positions with > 1 record), not merged with `bcftools norm -m+`. PLINK 1 can't hold multiallelic records, and every format should carry the same records with the same IDs. The multiallelic-site case is still covered (several ALT alleles at one position, unique IDs).
+- **Size budget forced a frequency floor in R1–R7.** With every SNV/indel kept (213,943 records), the main formats alone were ~116 MB; keeping MAC ≥ 2 was still ~95 MB before the per-superpopulation split. Options: (a) narrow R2 to 21–22 Mb and R5 to 44–45 Mb (the D1.1 fallback); (b) a minor-allele-count floor; (c) compress the PLINK 1 files into a tarball. Chose (b) **MAC ≥ 3 in R1–R7**: it keeps `regions.bed` unchanged (other datasets are being built against it in parallel, and narrowing would drop genes such as ERCC2), keeps 37,600 rare variants (MAC 3–9) for burden tests, and keeps the ancestry-pattern rare LoF PCSK9 C679X (AC 4, AFR) and R46L (AC 5). Lost: singletons/doubletons, including PCSK9 Y142X (AC 1). (c) was rejected because flat `.bed` files can be passed to pipelines straight from `gh release download`.
+- **Backbone = HapMap3 SNPs with REF/ALT matching HapMap and MAF ≥ 0.01** in the 500 samples: 40,660 SNPs (71 of the 40,731 MAF ≥ 1% SNP records fail the allele match). LDSC/GRM/PCs use common SNPs only.
+- **IDs `chr<N>:<POS>:<REF>:<ALT>`** in every format (`bcftools annotate --set-id '%CHROM:%POS:%REF:%FIRST_ALT'`), matching the inventory recipe and pipeline `ID_CHR:POS:REF:ALT` columns. Longest allele 193 bp (`--new-id-max-allele-len 1000`). No rsIDs.
+- **Samples:** FID = IID = 1000G ID (`--double-id`), PLINK sex 1/2 from `samples.tsv`, `samples.tsv` order. INFO dropped from `.pvar`/VCF (AF etc. would be wrong in any subset).
+- **Formats:** pgen (master) → bed, bgen 1.2 8-bit REF-first + `.sample` + `.bgi` (bgenix, added to `environment.yml`; SAIGE step 2 needs the index), VCF with `GT:DS` (`vcf-dosage=DS-force`, since hard calls carry no dosage otherwise). All one file per format covering all chromosomes. No per-chromosome split of the all-sample files (budget; one `plink2 --chr` call).
+- **Per-superpopulation split** = the post-GWAS LD reference layout `{ANC}/{ANC}.chr{N}.snp.biallelic.dedup.{bed,bim,fam}` (SNPs, single-record positions, MAC ≥ 1 within the superpopulation), shipped as one deterministic tarball because release assets are flat and the layout needs directories.
+- **Reproducibility:** byte-identical rebuilds. The two non-deterministic bits were handled: plink2's `##fileDate` VCF line is removed, and the `.bgi` Metadata row (path, mtime, creation time) is normalised with sqlite + `VACUUM`. `build.sh --verify` diffs a fresh build against `SHA256SUMS`.
+- **Inventory status:** `current_status = exists in repo` (the closest allowed value; the release belongs to this repo) and `current_location = release <tag>`. Later datasets should do the same.
+
+**Result:** 135,665 variants × 500 samples (115,570 SNVs, 20,095 indels; regions 95,005, backbone 40,660). All assets 83 MB (budget ≤ 100 MB).

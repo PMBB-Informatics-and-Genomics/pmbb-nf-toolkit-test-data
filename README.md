@@ -43,7 +43,7 @@ datasets/
 
 `.gitignore` keeps data out of git. It ignores `datasets/*/out/`, so write build output there, and it ignores common genomic and archive formats anywhere in the repo, including every `*.gz` file. To commit a small file that is caught by these rules, such as a gene-location file, add an exception to `.gitignore` (`!datasets/<name>/<file>.gz`) or use `git add -f`.
 
-The dataset name is the inventory's `dataset_id` in lower case with hyphens, so `CORE_1KG_HG38_CHR22_GENO` is built in `datasets/core-1kg-hg38-chr22-geno/`. Each dataset gets its own release, tagged `<dataset-name>-v<N>`, such as `core-1kg-hg38-chr22-geno-v1`. Releases are never edited after publication. To change a dataset, publish `-v<N+1>` and bump the pipelines that use it.
+The dataset name is the inventory's `dataset_id` in lower case with hyphens, so `CORE_1KG_HG38_PANEL_GENO` is built in `datasets/core-1kg-hg38-panel-geno/`. Each dataset gets its own release, tagged `<dataset-name>-v<N>`, such as `core-1kg-hg38-panel-geno-v1`. Releases are never edited after publication. To change a dataset, publish `-v<N+1>` and bump the pipelines that use it.
 
 ## Using a dataset from pipeline CI
 
@@ -52,10 +52,10 @@ The dataset name is the inventory's `dataset_id` in lower case with hyphens, so 
   id: testdata
   with:
     path: tests/data/external
-    key: core-1kg-hg38-chr22-geno-v1
+    key: core-1kg-hg38-panel-geno-v1
 - if: steps.testdata.outputs.cache-hit != 'true'
   run: |
-    gh release download core-1kg-hg38-chr22-geno-v1 \
+    gh release download core-1kg-hg38-panel-geno-v1 \
       --repo PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data \
       --dir tests/data/external
     (cd tests/data/external && sha256sum -c SHA256SUMS)

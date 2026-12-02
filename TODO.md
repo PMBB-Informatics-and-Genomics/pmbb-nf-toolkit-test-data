@@ -10,6 +10,8 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 - [x] Build plan step 1: finalise `datasets/_common/regions.bed`, `backbone_chr22_hm3.bed`, `samples.tsv` (2026-12-02; `build_panel.sh`, D1.1–D1.6 in `docs/DECISIONS.md`).
 - [ ] Step 9 follow-up: confirm PredictDB MASHR model genes per panel region (D1.6 used GTEx v8 eGenes as a proxy because Zenodo blocked this network).
 - [x] Build plan step 2: `datasets/_common/fetch_1kg_panel.sh` subsets 1000G 30x to the panel + backbone + 500 samples once, into `datasets/_common/cache/1kg_panel/` (2026-12-02; D2 in `docs/DECISIONS.md`, counts in `datasets/_common/1kg_panel.manifest.tsv`).
+- [x] Build plan step 3: core genotypes `core-1kg-hg38-panel-geno` (CORE_1KG_HG38_PANEL_GENO, renamed from `…_CHR22_…`; also serves REF_1KG_HG38_PLINK in CI), release `core-1kg-hg38-panel-geno-v1` (2026-12-02; D3 in `docs/DECISIONS.md`).
+- [ ] Follow-up in pipeline repos (not this repo): point CI configs at `core-1kg-hg38-panel-geno-v1` (IDs `chr:pos:ref:alt`, chr-prefixed); the old name `CORE_1KG_HG38_CHR22_GENO` may appear in pipeline docs.
 - [x] `build-dataset` workflow: builds one dataset on a runner, checks `SHA256SUMS`, optionally publishes the release (2026-12-02).
 - [ ] Optional: a scheduled run of `build-dataset` over all datasets, so that the recipes keep working.
 - [ ] Optional: a CI job that runs `inventory/src/build.py` and the overhaul scrub check on every push.
