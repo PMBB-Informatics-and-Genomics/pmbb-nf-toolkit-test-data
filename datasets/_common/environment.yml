@@ -1,0 +1,15 @@
+# Tools for every datasets/*/build.sh. Add tools here, never ad hoc in a build script.
+name: nftk-test-data
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.12
+  - numpy
+  - pandas
+  - htslib       # bgzip, tabix
+  - bcftools
+  - samtools     # faidx for FASTA slices
+  - bedtools
+  - plink2
+  - plink        # 1.9, for bed/bim/fam edge cases
+  - curl
+  - gh

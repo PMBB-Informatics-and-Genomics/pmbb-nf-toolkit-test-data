@@ -90,7 +90,7 @@ These fixtures cover most pipelines. Build them once and publish them as release
 | `REF_GRCH38_FASTA` + `REF_VEP_CACHE` + `SYN_VEP_INPUT_VCF`, sliced to the **same chr22 window** | ~50–100 MB | VEP, and through `SYN_VEP_GROUP_FILES_CHR22` also SAIGE ExWAS/SGBP and ExWAS meta |
 | `REF_ENSEMBL_GENE_COORDS`, `REF_HAPMAP3_B38`, `REF_UCSC_CYTOBAND_HG38`, `REF_MSIGDB` sliced to chr21/22 | < 2 MB | ExWAS meta, SAIGE, locus_definition, LDSC, MAGMA, pathways |
 
-**Pick one chr22 window and use it everywhere.** Every reference slice should overlap it. This lets pipelines chain end to end:
+**Superseded 2026-12-02:** instead of one chr22 window, every fixture is sliced to a panel of seven well-known regions plus a chr22 HapMap3 backbone (decision D1, `docs/DECISIONS.md`; table in `docs/BUILD_PLAN.md`). Every reference slice overlaps the panel. This lets pipelines chain end to end:
 
 > Plink2/SAIGE GWAS → GWAMA → munging → locus/LDSC/MAGMA/SMR/TWAS → pathways/reporting
 >

@@ -6,9 +6,11 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 
 - [x] Replace `.gitignore` (was the Visual Studio template). Built data and genomic formats are now ignored, so data reaches only release assets, never git.
 - [x] Move the test data inventory here from the workbench, with LPC paths and internal findings removed.
-- [ ] Pick the shared chr22 window (see the inventory's "Overlap" section). Every reference slice must overlap it.
-- [ ] Add a `datasets/_common/` script that downloads and subsets the shared 1000G chr22 base once, for the other datasets to reuse.
-- [ ] Optional: a CI workflow that runs each `build.sh` and checks the result against `SHA256SUMS`, so that the recipes keep working.
+- [x] Pick the shared region: a panel of 7 regions + a chr22 backbone instead of one chr22 window (D1 in `docs/DECISIONS.md`, 2026-12-02). Final coordinates are checked in BUILD_PLAN step 1.
+- [ ] Build plan step 1: finalise `datasets/_common/regions.bed`, `backbone_chr22_hm3.bed`, `samples.tsv`.
+- [ ] Build plan step 2: `datasets/_common/` downloader that subsets 1000G 30x to the panel once, for the other datasets to reuse.
+- [x] `build-dataset` workflow: builds one dataset on a runner, checks `SHA256SUMS`, optionally publishes the release (2026-12-02).
+- [ ] Optional: a scheduled run of `build-dataset` over all datasets, so that the recipes keep working.
 - [ ] Optional: a CI job that runs `inventory/src/build.py` and the overhaul scrub check on every push.
 
 ## Before making the repo public

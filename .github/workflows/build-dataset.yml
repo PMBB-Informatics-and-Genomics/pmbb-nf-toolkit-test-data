@@ -1,0 +1,57 @@
+name: build-dataset
+on:
+  workflow_dispatch:
+    inputs:
+      dataset: {description: 'Folder under datasets/ (e.g. core-1kg-hg38-panel-geno)', required: true, type: string}
+      publish: {description: 'Publish a release <dataset>-<version>', required: false, type: boolean, default: false}
+      version: {description: 'Release version suffix', required: false, type: string, default: v1}
+permissions: {contents: write}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      DATASET: ${{ inputs.dataset }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate inputs
+        run: |
+          [[ "$DATASET" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "::error::bad dataset name"; exit 1; }
+          [[ "$VERSION" =~ ^v[0-9]+$ ]] || { echo "::error::version must look like v1"; exit 1; }
+          [ -x "datasets/$DATASET/build.sh" ] || { echo "::error::datasets/$DATASET/build.sh missing or not executable"; exit 1; }
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: datasets/_common/environment.yml
+          cache-environment: true
+      - name: Build
+        shell: bash -el {0}
+        working-directory: datasets/${{ inputs.dataset }}
+        run: ./build.sh
+      - name: Checksums and size
+        shell: bash -el {0}
+        working-directory: datasets/${{ inputs.dataset }}
+        run: |
+          du -ah out | sort -h | tail -20
+          (cd out && find . -type f ! -name SHA256SUMS -printf '%P\n' | sort | xargs -d '\n' sha256sum) > out/SHA256SUMS
+          cat out/SHA256SUMS
+          if [ -f SHA256SUMS ]; then
+            diff SHA256SUMS out/SHA256SUMS && echo "matches committed SHA256SUMS" \
+              || { echo "::error::output differs from committed SHA256SUMS"; exit 1; }
+          else
+            echo "::warning::no committed SHA256SUMS yet; commit out/SHA256SUMS from the artifact"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.dataset }}
+          path: datasets/${{ inputs.dataset }}/out
+          retention-days: 14
+      - name: Publish release
+        if: inputs.publish
+        env: {GH_TOKEN: '${{ github.token }}'}
+        working-directory: datasets/${{ inputs.dataset }}
+        run: |
+          tag="$DATASET-$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "::error::$tag exists; releases are immutable, publish a new version"; exit 1; fi
+          [ -f SHA256SUMS ] || { echo "::error::commit SHA256SUMS before publishing"; exit 1; }
+          find out -type f ! -name SHA256SUMS -print0 | xargs -0 gh release create "$tag" --title "$tag" --notes-file PROVENANCE.md SHA256SUMS

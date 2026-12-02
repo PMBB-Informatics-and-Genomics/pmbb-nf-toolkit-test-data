@@ -75,7 +75,7 @@ Each pipeline lists the dataset it uses in the feasibility entry in its own `tes
 4. Publish the release: `gh release create <name>-v1 <files> SHA256SUMS --notes-file datasets/<name>/PROVENANCE.md`.
 5. Update the row in `inventory/src/datasets_rows.py` (`current_status`, `current_location`) and run `python3 inventory/src/build.py`.
 
-See [TODO.md](TODO.md) for repo setup and open questions.
+The full build plan, including the region panel every dataset is sliced to, is [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md). Decisions are logged in [docs/DECISIONS.md](docs/DECISIONS.md). See [TODO.md](TODO.md) for repo setup and open questions.
 
 ## Licence
 

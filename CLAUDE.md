@@ -4,14 +4,16 @@ Public test datasets for the PMBB nf-toolkit Nextflow pipelines (overhaul plan P
 The repo is private for now and goes public in Phase 2, before pipeline CI fetches from it. Treat everything committed, including git history and release assets, as public.
 
 ## Rules
-- Reach 95% confidence before making changes; ask follow-up questions until there.
+- **Decide, record, continue.** Building datasets is meant to run with as little human input as possible. Make choices yourself using the criteria in `docs/BUILD_PLAN.md`, record each in `docs/DECISIONS.md`, and keep going. Stop and ask only for the stop conditions listed in `BUILD_PLAN.md` (making the repo public, anything PMBB-derived, spending money, editing a published release, changes in other repos).
+- Work plan: `docs/BUILD_PLAN.md` (order of work, the region panel, done check for each dataset). Decisions log: `docs/DECISIONS.md`.
 - Preferred languages: bash and python.
-- Git: commits are OK while the repo is private; never push unless I ask in that message. Once the repo is public, no commits unless I ask.
+- Git: commit, push to `main` and open/merge PRs freely, public or private (it's a `pmbb-nf-toolkit-*` repo). Conventional commit messages. No force pushes or history rewrites.
 - **No PMBB-derived data, ever**: not de-identified, not summary-level, not even while private. No LPC paths, hostnames, usernames or PMBB identifiers. LPC locations live in the private `pmbb-nf-toolkit-site` repo (`reference_data/test_data_lpc_locations.csv`), joined on `dataset_id`.
 - **Reuse before you build**: check `inventory/` and the pipeline repos for an existing dataset first.
 - **Data never goes in git.** Build output goes to `datasets/<name>/out/` (gitignored) and is published with `gh release create`. To commit a small file that `.gitignore` catches, add a `!datasets/<name>/<file>` exception.
 - **Releases are immutable.** To change a dataset, publish `<name>-v<N+1>` and bump the pipelines that use it. Never edit or replace assets on an existing release.
 - `build.sh` must be deterministic: pin source versions/URLs, seed every random step, and fail on error (`set -euo pipefail`). Record every source, licence, version and step in `PROVENANCE.md`.
+- **Coordinates:** every dataset with coordinates is sliced to the region panel (`datasets/_common/regions.bed` + the chr22 backbone), GRCh38, `chr`-prefixed, Ensembl 113. See BUILD_PLAN.md § D1.
 - Pick the CI version with the inventory's strategy ladder (`inventory/README.md`): synthetic → public subset → toy-built-from-public → public full → fetch-on-the-fly.
 - **Data we can't redistribute** (licence forbids it, or the provider requires users to make an account to download): never publish it or a subset of it as a release asset. CI uses a synthetic stand-in with identical headers. For users who want the real data, the dataset folder has a `DOWNLOAD.md` that either links the provider's own download page or gives a short set of steps (≤ 5: make an account, accept terms, which file to fetch, where to put it, then run `build.sh <downloaded file>`). Inventory value: `storage = instructions only`. See README "Data we can't redistribute".
 - Real GWAS sumstats: public databases that need no account (NHGRI-EBI GWAS Catalog, Open Targets; prefer CC0) are fine. Not OpenGWAS (account tokens, IP blocks).
@@ -31,7 +33,9 @@ The repo is private for now and goes public in Phase 2, before pipeline CI fetch
   - `SHA256SUMS` - checksums of the published release assets
   - `DOWNLOAD.md` - only for data we can't redistribute
   - `out/` - build output (gitignored)
-- `datasets/_common/` - shared download/subset helpers (e.g. the 1000G chr22 base); cache in `_common/cache/` (gitignored)
+- `datasets/_common/` - shared files: `regions.bed` + `backbone_chr22_hm3.bed` (the region panel), `samples.tsv`, `environment.yml` (tools), downloaders; cache in `_common/cache/` (gitignored)
+- `docs/BUILD_PLAN.md` - how to build everything; `docs/DECISIONS.md` - decisions log
+- `.github/workflows/build-dataset.yml` - builds (and optionally publishes) one dataset on a GitHub runner
 - Release tags: `<name>-v<N>`
 
 ## Runner limits
