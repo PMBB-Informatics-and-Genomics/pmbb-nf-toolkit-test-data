@@ -1,0 +1,13 @@
+file	cohort	ld_ancestry	trait	pheno	trait_type	n	n_cases	n_controls	n_variants	n_p_lt_5e8	min_p
+core_sim_sumstats_panel.EUR.qt1.tsv.gz	EUR	EUR	qt1	qt1	quant	50000	NA	NA	78948	355	1.32e-110
+core_sim_sumstats_panel.EUR.qt2.tsv.gz	EUR	EUR	qt2	qt2	quant	50000	NA	NA	78948	307	4.62e-105
+core_sim_sumstats_panel.EUR.bt1.tsv.gz	EUR	EUR	bt1	bt1	bin	50000	10000	40000	78948	505	1.61e-54
+core_sim_sumstats_panel.EUR.bt2.tsv.gz	EUR	EUR	bt2	bt2	bin	50000	15000	35000	78948	39	1.54e-10
+core_sim_sumstats_panel.AFR.qt1.tsv.gz	AFR	AFR	qt1	qt1	quant	20000	NA	NA	109616	286	6.2e-99
+core_sim_sumstats_panel.AFR.qt2.tsv.gz	AFR	AFR	qt2	qt2	quant	20000	NA	NA	109616	82	9.44e-22
+core_sim_sumstats_panel.AFR.bt1.tsv.gz	AFR	AFR	bt1	bt1	bin	20000	4000	16000	109616	124	9.07e-14
+core_sim_sumstats_panel.AFR.bt2.tsv.gz	AFR	AFR	bt2	bt2	bin	20000	6000	14000	109616	100	5.5e-21
+core_sim_sumstats_panel.EAS.qt1.tsv.gz	EAS	EAS	qt1	qt1	quant	30000	NA	NA	69463	176	3.78e-71
+core_sim_sumstats_panel.EAS.qt2.tsv.gz	EAS	EAS	qt2	qt2	quant	30000	NA	NA	69463	235	1.9e-100
+core_sim_sumstats_panel.EAS.bt1.tsv.gz	EAS	EAS	bt1	bt1	bin	30000	6000	24000	69463	16	7.91e-10
+core_sim_sumstats_panel.EAS.bt2.tsv.gz	EAS	EAS	bt2	bt2	bin	30000	9000	21000	69463	0	3.07e-06

@@ -1,0 +1,30 @@
+key	value
+samples	500
+columns	21
+pca.variants	2889
+pca.eigenval.1_3	38.1159,21.4899,9.2378
+ldlr_burden.variants	7
+y_quant.variance_fraction.genetic	0.274
+y_quant.variance_fraction.covariates	0.126
+y_quant.variance_fraction.exposure	0.040
+y_quant.variance_fraction.noise	0.450
+y_binary.cases	150
+y_binary.controls	350
+y_binary_female.cases	75
+y_binary_female.controls	175
+y_binary_female.missing	250
+surv.events	253
+surv.median_time_days	1557
+exp_bin.exposed	156
+exp_bin.missing	25
+check.y_quant.LDLR_burden.carriers	32
+check.y_quant.LDLR_burden.beta	1.017
+check.y_quant.LDLR_burden.p	3.38e-08
+check.y_quant.chr19:44908684:T:C	beta=0.652 p=1.89e-09
+check.y_quant.chr22:43928847:C:G	beta=0.489 p=2.39e-08
+check.y_quant.chr22:36265860:A:G	beta=1.010 p=4.29e-08
+check.y_binary.chr10:112998590:C:T	OR=2.683 p=1.44e-07
+check.y_binary.chr19:44908684:T:C	OR=1.915 p=2.55e-03
+check.y_binary_female.chr19:44908822:C:T	OR=10.775 p=1.49e-07
+check.y_quant_null.chr19:44908684:T:C	beta=0.035 p=7.13e-01
+content_sha256.csv	60a58a3d9ac786f6ec9410f572bc4be9604822d9d6340dd4c6f9f4cef34555d4
