@@ -42,7 +42,7 @@ rows = [
 ("Plink_Clump", WB, "call_plink_clump/compute_ld_for_clump_snps", "ref_prefix/ref_suffix/ref_plink_flag", "SYN_SAIGE_EXTDATA_GENO", R, TI, "Current test LD reference"),
 ("Plink_Clump", WB, "call_plink_clump/compute_ld_for_clump_snps", "ref_prefix/ref_suffix/ref_plink_flag", "REF_1KG_HG38_PLINK", O, RF, "Production uses 1KG hg38 per-superpop bfiles; CI uses CORE_1KG_HG38_PANEL_GENO"),
 ("Plink_Clump", WB, "BIOFILTER_POSITIONS", "biofilter_loki", "REF_LOKI_DB", E, RF, "test_config_plink1_and_plink2_with_annot needs LPC loki.db"),
-("Plink_Clump", WB, "gwas_catalog_lookup", "gwas_catalog_lookup (wget during run)", "REF_GWAS_CATALOG", E, RF, "Downloads the full catalog at runtime; mock it, or pin a trait-filtered snapshot"),
+("Plink_Clump", WB, "gwas_catalog_lookup", "gwas_catalog_lookup (wget during run)", "REF_GWAS_CATALOG", E, RF, "CI: ref-gwas-catalog-v1 ref_gwas_catalog_panel.zip; needs a local-file param instead of wget"),
 # ---------------- VEP
 ("VEP", WB, "run_vep_plugin", "input_directory/input_prefix/chunk/input_suffix", "SYN_VEP_INPUT_VCF", R, TI, "Optional replacement for the current VEP test VCFs (reviewed 2026-12-01, OK to publish)"),
 ("VEP", WB, "run_vep_plugin", "chunks_file/batches_file", "SYN_VEP_INPUT_VCF", R, TI, "Small text files that ship with the VCF fixture"),

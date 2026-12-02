@@ -12,6 +12,9 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 - [x] Build plan step 2: `datasets/_common/fetch_1kg_panel.sh` subsets 1000G 30x to the panel + backbone + 500 samples once, into `datasets/_common/cache/1kg_panel/` (2026-12-02; D2 in `docs/DECISIONS.md`, counts in `datasets/_common/1kg_panel.manifest.tsv`).
 - [x] Build plan step 3: core genotypes `core-1kg-hg38-panel-geno` (CORE_1KG_HG38_PANEL_GENO, renamed from `…_CHR22_…`; also serves REF_1KG_HG38_PLINK in CI), release `core-1kg-hg38-panel-geno-v1` (2026-12-02; D3 in `docs/DECISIONS.md`).
 - [ ] Follow-up in pipeline repos (not this repo): point CI configs at `core-1kg-hg38-panel-geno-v1` (IDs `chr:pos:ref:alt`, chr-prefixed); the old name `CORE_1KG_HG38_CHR22_GENO` may appear in pipeline docs.
+- [x] Build plan step 6 (part): `ref-gwas-catalog` (REF_GWAS_CATALOG), GWAS Catalog 2026-11-19 ontology-annotated associations sliced to the panel, release `ref-gwas-catalog-v1` (2026-12-02; D4 in `docs/DECISIONS.md`). Licence verified: EMBL-EBI Terms of Use (not CC0), redistribution allowed with attribution.
+- [ ] Follow-up in Plink_Clump (not this repo): make the GWAS Catalog source a param (e.g. `params.gwas_catalog_file`) in place of the hard-coded `wget https://www.ebi.ac.uk/gwas/api/search/downloads/associations/v1.0.2` in `download_gwas_catalog`; CI points it at `ref-gwas-catalog-v1` `ref_gwas_catalog_panel.zip`.
+- [ ] Follow-up in post-GWAS (not this repo): `locus_definition` replication (planned) should use `ref-gwas-catalog-v1` when implemented.
 - [x] `build-dataset` workflow: builds one dataset on a runner, checks `SHA256SUMS`, optionally publishes the release (2026-12-02).
 - [ ] Optional: a scheduled run of `build-dataset` over all datasets, so that the recipes keep working.
 - [ ] Optional: a CI job that runs `inventory/src/build.py` and the overhaul scrub check on every push.

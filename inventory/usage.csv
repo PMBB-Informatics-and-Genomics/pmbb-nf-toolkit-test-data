@@ -26,7 +26,7 @@ Plink_Clump,geno_pheno_workbench,call_plink_clump,descriptor file column,SYN_GWA
 Plink_Clump,geno_pheno_workbench,call_plink_clump/compute_ld_for_clump_snps,ref_prefix/ref_suffix/ref_plink_flag,SYN_SAIGE_EXTDATA_GENO,required,test input,Current test LD reference
 Plink_Clump,geno_pheno_workbench,call_plink_clump/compute_ld_for_clump_snps,ref_prefix/ref_suffix/ref_plink_flag,REF_1KG_HG38_PLINK,optional,reference,Production uses 1KG hg38 per-superpop bfiles; CI uses CORE_1KG_HG38_PANEL_GENO
 Plink_Clump,geno_pheno_workbench,BIOFILTER_POSITIONS,biofilter_loki,REF_LOKI_DB,optional-edge-case,reference,test_config_plink1_and_plink2_with_annot needs LPC loki.db
-Plink_Clump,geno_pheno_workbench,gwas_catalog_lookup,gwas_catalog_lookup (wget during run),REF_GWAS_CATALOG,optional-edge-case,reference,"Downloads the full catalog at runtime; mock it, or pin a trait-filtered snapshot"
+Plink_Clump,geno_pheno_workbench,gwas_catalog_lookup,gwas_catalog_lookup (wget during run),REF_GWAS_CATALOG,optional-edge-case,reference,CI: ref-gwas-catalog-v1 ref_gwas_catalog_panel.zip; needs a local-file param instead of wget
 VEP,geno_pheno_workbench,run_vep_plugin,input_directory/input_prefix/chunk/input_suffix,SYN_VEP_INPUT_VCF,required,test input,"Optional replacement for the current VEP test VCFs (reviewed 2026-12-01, OK to publish)"
 VEP,geno_pheno_workbench,run_vep_plugin,chunks_file/batches_file,SYN_VEP_INPUT_VCF,required,test input,Small text files that ship with the VCF fixture
 VEP,geno_pheno_workbench,run_vep_plugin,vep_data_directory (cache),REF_VEP_CACHE,required,reference,v113 GRCh38 to match the container; --everything

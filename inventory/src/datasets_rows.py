@@ -360,12 +360,12 @@ d(dataset_id="REF_LOKI_DB", name="Biofilter LOKI knowledge database",
 d(dataset_id="REF_GWAS_CATALOG", name="NHGRI-EBI GWAS Catalog associations",
   description="Full associations download (Plink_Clump wgets it at run time) / trait-filtered EFO subset for replication",
   data_category="GWAS/ExWAS sumstats", file_formats="tsv (zip)", genome_build="GRCh38", ancestries="mixed",
-  current_status="missing", current_location="(downloaded live from https://www.ebi.ac.uk/gwas/api/search/downloads/associations/v1.0.2 at Plink_Clump nf:704)",
-  strategy="public subset", source_url="https://ftp.ebi.ac.uk/pub/databases/gwas/releases/latest/gwas-catalog-associations-full.zip",
-  license="EMBL-EBI Terms of Use (catalog content); sumstats CC0", redistributable="yes", full_size_approx="65 MB zip", test_size_approx="chr22 or few-trait slice ~1 MB",
+  current_status="exists in repo", current_location="release ref-gwas-catalog-v1",
+  strategy="public subset", source_url="https://ftp.ebi.ac.uk/pub/databases/gwas/releases/2026/11/19/gwas-catalog-associations_ontology-annotated-full.zip (release 2026-11-19; ontology-annotated = API v1.0.2 layout)",
+  license="EMBL-EBI Terms of Use (associations file is not CC0; no redistribution restriction, attribution expected); sumstats CC0", redistributable="yes", full_size_approx="70 MB zip (750 MB tsv, 1,206,717 rows)", test_size_approx="4.8 MB (35,678 rows; zip 2.2 MB + tsv.gz 2.6 MB)",
   storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="Filter the release to chr22 + test EFO terms; add a param to point the lookup at a local file instead of wget",
-  feasibility="high", blocker="n", notes="A live wget in CI is flaky and slow; make the URL a param", verified="y")
+  build_recipe="datasets/ref-gwas-catalog/build.sh: keep rows whose every CHR_ID/CHR_POS is in regions.bed R1-R7 or a chr22 HapMap3 backbone position; chr-prefix CHR_ID; ship as single-TSV zip (drop-in for the downloaded zip) + bgzipped tsv. Pipelines need a param pointing the lookup at the local file instead of wget",
+  feasibility="high", blocker="n", notes="Plink_Clump split_gwas_catalog_rows.py checked against the zip (2026-12-02). A live wget in CI is flaky and slow; make the URL a param", verified="y")
 
 d(dataset_id="REF_GTEX_PREDICTDB_MODELS", name="GTEx v8 PredictDB models + covariances (elastic net, MASHR; eQTL, sQTL)",
   description="Per-tissue .db weights (+ .txt.gz covariances for S-PrediXcan). PrediXcan pipeline uses elastic net eQTL (48 tissues); twas_swas plans MASHR eQTL+sQTL+covariance for 3 tissues",

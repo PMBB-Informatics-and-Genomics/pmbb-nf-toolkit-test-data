@@ -104,3 +104,24 @@ ClinVar **2026-11-22** (`vcf_GRCh38/archive_2.0/2026/clinvar_20261122.vcf.gz`: t
 - **Inventory status:** `current_status = exists in repo` (the closest allowed value; the release belongs to this repo) and `current_location = release <tag>`. Later datasets should do the same.
 
 **Result:** 135,665 variants × 500 samples (115,570 SNVs, 20,095 indels; regions 95,005, backbone 40,660). All assets 83 MB (budget ≤ 100 MB).
+
+## D4 — GWAS Catalog slice: file, slice rule, licence (2026-12-02, agent, BUILD_PLAN step 6)
+
+**Decision:** `datasets/ref-gwas-catalog/build.sh` slices the NHGRI-EBI GWAS Catalog release **2026-11-19**, **ontology-annotated** associations file (`gwas-catalog-associations_ontology-annotated-full.zip`, sha256-pinned), to the panel. The result is release `ref-gwas-catalog-v1`: `ref_gwas_catalog_panel.zip` (one TSV member) + `.tsv.gz` + `.manifest.tsv`, 35,678 rows, 4.8 MB.
+
+**Choices and why:**
+- **Ontology-annotated file (38 columns), not the plain 34-column `associations-full.zip`** that `build_panel.sh --check` cached. Plink_Clump downloads API `associations/v1.0.2`, and its scripts need `MAPPED_TRAIT`, `MAPPED_TRAIT_URI` and `STUDY ACCESSION`. Only the ontology-annotated file has them.
+- **Slice rule:** a row is kept if **every** mapped position is inside R1–R7 or equals a chr22 HapMap3 backbone position. Options considered:
+  - (a) R1–R7 only (29,856 rows): no catalog hits for clumps on the backbone.
+  - (b) R1–R7 + backbone positions (35,678 rows): chosen.
+  - (c) R1–R7 + all of chr22 (about 43k rows): breaks the repo rule that coordinates stay inside the panel, and adds about 5 MB.
+  - Multi-SNP rows (30) are kept only when all their positions are in the panel. Rows with no position are dropped.
+- **`CHR_ID` is `chr`-prefixed** (`22` → `chr22`, `22;22` → `chr22;chr22`), per the repo convention. The Plink_Clump lookup strips `chr`, so it reads both. Every other column, the header and the row order are unchanged.
+- **Two formats:**
+  - a single-member zip with fixed metadata (deterministic), so the existing "read the downloaded zip" code works unchanged;
+  - a bgzipped TSV for other tools.
+  - Both are about 2 MB, so shipping both costs little.
+- **Licence verified (2026-12-02):** the GWAS Catalog about/FAQ pages say the catalog content is under the EMBL-EBI Terms of Use. CC0 applies only to summary statistics. So the inventory's "CC0?" does not hold for this file. The Terms of Use put no restriction on redistribution and ask for attribution, and no account is needed to download the file, so publishing a subset is allowed. Citation is in PROVENANCE.md.
+- **Size:** 4.8 MB. The inventory guessed about 1 MB for a chr22 or few-trait slice. The APOE region alone has 16,843 rows. Still far under budget, so I kept every row rather than filtering by trait.
+
+**Result:** 35,678 rows from 9,868 studies; 31,914 with p ≤ 5e-8. Rows per part: R1 1,924; R2 3,870; R3 2,222; R4 2,853; R5 16,843; R6 531; R7 1,613; backbone 5,822. Rebuilds are byte-identical (`--verify`).
