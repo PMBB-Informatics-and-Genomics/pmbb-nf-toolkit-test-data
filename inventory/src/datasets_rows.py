@@ -285,23 +285,23 @@ d(dataset_id="REF_HAPMAP3_B38", name="HapMap3 SNP set (b38 BED and LDSC w_hm3 sn
 
 d(dataset_id="REF_ENSEMBL_GENE_COORDS", name="Ensembl GRCh38 gene coordinates (BioMart export / GTF)",
   description="gene_id, chromosome, start, end, gene_symbol table. SAIGE/ExWAS use release 111 (homo_sapiens_111_b38.txt); post-GWAS and the PMBB bundle use release 113 (ENSG_locations_symbols, with a renamed-header copy)",
-  data_category="gene/transcript annotation", file_formats="tsv; gtf.gz", genome_build="GRCh38", ancestries="n/a",
-  current_status="exists only on LPC", current_location="LPC (path in the private site repo)",
+  data_category="gene/transcript annotation", file_formats="tsv; gtf.gz (+tbi)", genome_build="GRCh38", ancestries="n/a",
+  current_status="exists in repo", current_location="release ref-ensembl-gene-coords-v1",
   strategy="public subset", source_url="https://ftp.ensembl.org/pub/release-113/gtf/homo_sapiens/Homo_sapiens.GRCh38.113.gtf.gz",
-  license="Ensembl: no restrictions", redistributable="yes", full_size_approx="GTF 64 MB (r113); table ~3 MB", test_size_approx="chr21-22 <200 KB",
+  license="Ensembl: no restrictions", redistributable="yes", full_size_approx="GTF 64 MB (r113); table ~3 MB", test_size_approx="2.1 MB (2,062 genes; 2 x 106 KB tables + 1.9 MB GTF slice)",
   storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="Script: GTF -> gene rows -> two header flavours (SAIGE/ExWAS and plink-clump); filter to chr21/22. Converge on one release (suggest 113 to match VEP)",
-  feasibility="high", blocker="n", notes="Two releases and two header formats today; standardize", verified="y")
+  build_recipe="datasets/ref-ensembl-gene-coords/build.sh: Ensembl 113 GTF (sha256-pinned) -> all genes overlapping R1-R7 or the chr22 backbone span (2,062 genes, 579 protein-coding) -> genes.tsv (gene_id chromosome seq_region_start seq_region_end gene_symbol; SAIGE ExWAS/ExWAS_Meta) + genes.plink_clump.tsv (gene_id chrom start end gene_symbol; post-GWAS locus_definition) + chr-prefixed, position-sorted GTF slice with tabix index",
+  feasibility="high", blocker="n", notes="Converged on release 113 (prod SAIGE/ExWAS used 111). chr-prefixed chromosome names. 859 unnamed genes use gene_id as gene_symbol. post-GWAS locus_definition annotate_nearest_gene compares chrom to an integer CHR, so it needs chr-prefix normalisation (TODO follow-up)", verified="y")
 
 d(dataset_id="REF_NCBI_GENE_LOC", name="NCBI build-38 gene locations (MAGMA format)",
   description="NCBI38.gene.loc (Entrez ID, chr, start, end, strand, symbol). Also the /app/NCBI.gene.loc referenced by the SAIGE config",
   data_category="gene/transcript annotation", file_formats="txt", genome_build="GRCh38", ancestries="n/a",
-  current_status="missing", current_location="(SAIGE config points to /app/NCBI.gene.loc, which the Dockerfile does not create)",
-  strategy="toy-built-from-public", source_url="https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Mammalia/Homo_sapiens.gene_info.gz + NCBI GRCh38 annotation GFF; MAGMA aux files at https://cncr.nl/research/magma/",
-  license="NCBI public domain (if built ourselves); MAGMA aux redistribution unclear", redistributable="yes",
-  full_size_approx="~1 MB", test_size_approx="chr22 <50 KB", storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="Build from NCBI gene_info + GFF coordinates for chr22, so we don't redistribute MAGMA's file",
-  feasibility="high", blocker="n", notes="", verified="n")
+  current_status="exists in repo", current_location="release ref-ncbi-gene-loc-v1",
+  strategy="toy-built-from-public", source_url="https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_000001405.40-RS_2024_08/GCF_000001405.40_GRCh38.p14_feature_table.txt.gz",
+  license="NCBI RefSeq: public domain / no NCBI restrictions (built ourselves; MAGMA's own aux file is not redistributed)", redistributable="yes",
+  full_size_approx="~1 MB", test_size_approx="22 KB (564 protein-coding genes)", storage="shared test-data repo release asset", ci_tier="core",
+  build_recipe="datasets/ref-ncbi-gene-loc/build.sh: NCBI RefSeq RS_2024_08 feature table (sha256-pinned) -> gene features, class protein_coding, Primary Assembly chromosomes -> genes overlapping R1-R7 or the chr22 backbone span -> MAGMA NCBI38.gene.loc layout (GeneID chr start end strand symbol, tab, no header)",
+  feasibility="high", blocker="n", notes="Bare chromosome numbers (MAGMA 1.10 rejects chr22; tested: magma --annotate maps 67,884 of 135,665 core-fixture variants to 544 of 564 genes). Pipelines must strip chr from the core fixture .bim before MAGMA. SAIGE GWAS config /app/NCBI.gene.loc can point here or be deleted", verified="y")
 
 d(dataset_id="REF_UCSC_CYTOBAND_HG38", name="UCSC hg38 cytoBand",
   description="cytoBand.txt with an added header (chrom, chromStart, chromEnd, name, gieStain)",

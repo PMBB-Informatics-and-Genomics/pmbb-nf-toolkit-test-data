@@ -125,3 +125,18 @@ ClinVar **2026-11-22** (`vcf_GRCh38/archive_2.0/2026/clinvar_20261122.vcf.gz`: t
 - **Size:** 4.8 MB. The inventory guessed about 1 MB for a chr22 or few-trait slice. The APOE region alone has 16,843 rows. Still far under budget, so I kept every row rather than filtering by trait.
 
 **Result:** 35,678 rows from 9,868 studies; 31,914 with p ≤ 5e-8. Rows per part: R1 1,924; R2 3,870; R3 2,222; R4 2,853; R5 16,843; R6 531; R7 1,613; backbone 5,822. Rebuilds are byte-identical (`--verify`).
+
+## D5 — Gene coordinate references: Ensembl 113 tables + NCBI MAGMA gene loc (2026-12-02, agent, BUILD_PLAN step 6)
+
+**Decision:** two releases. `ref-ensembl-gene-coords-v1` (REF_ENSEMBL_GENE_COORDS) is built from the Ensembl 113 GTF. `ref-ncbi-gene-loc-v1` (REF_NCBI_GENE_LOC) is built from the NCBI RefSeq annotation release GCF_000001405.40-RS_2024_08 feature table. Both are sliced to the same gene set rule and are byte-reproducible (`build.sh --verify`).
+
+**Choices and why:**
+- **Gene set = genes whose span overlaps R1-R7 or the chr22 backbone span** (chr22:15,293,368-50,794,690, first to last backbone SNP). This uses overlap, not containment, and genes keep their real coordinates: 14 Ensembl genes and 4 NCBI genes cross a region boundary. Clipping would invent coordinates, and dropping them would lose genes whose variants are in the fixture. Including the whole backbone span gives MAGMA and nearest-gene annotation genes across chr22 (backbone SNP density is about 1 per 750 bp).
+- **Ensembl: all biotypes** (2,062 genes, 579 protein-coding), like the production BioMart export. **NCBI: protein-coding only, Primary Assembly chromosomes** (564 genes), like MAGMA's own NCBI38 file.
+- **Ensembl release 113 only.** Production SAIGE/ExWAS used release 111 and post-GWAS used 113. 113 matches the VEP cache and the panel checks (the inventory's suggested convergence).
+- **Two Ensembl header flavours with identical rows.** The SAIGE ExWAS / ExWAS_Meta flavour is `gene_id chromosome seq_region_start seq_region_end gene_symbol`, read with `sep='\s+'`. The post-GWAS locus_definition flavour is `gene_id chrom start end gene_symbol`. There is also a chr-prefixed, position-sorted, tabix-indexed GTF slice (gene line before its transcripts and exons) for tools that want the GTF. The 859 genes without a gene_name use the gene_id as symbol, so whitespace-split parsing stays at five columns.
+- **NCBI source = the RefSeq feature table, RS_2024_08.** It is 8.6 MB, compared with 74 MB for the GFF, and has GeneID, symbol, strand and coordinates in one table. RS_2024_08 is the frozen release closest to Ensembl 113 (Oct 2024). Options were RS_2024_08, the newest RS_2026_11, or MAGMA's aux file. MAGMA's file was rejected because its redistribution terms are unclear. RS_2026_11 was rejected so that both gene models come from the same period.
+- **Chromosome names:** the Ensembl tables and GTF are `chr`-prefixed (repo rule). The NCBI `.gene.loc` uses **bare numbers**, an exception: MAGMA 1.10 rejects `chr22` ("chromosome code not recognised"), as tested in the public guarelin/magma image. With bare codes, `magma --annotate` against the core fixture `.bim` (chr stripped) maps 67,884 of 135,665 variants to 544 of 564 genes. The file follows the tool's format because MAGMA is its only consumer.
+- **Inventory:** D3 convention (`exists in repo`, `release <tag>`).
+
+**Result:** Ensembl assets are 2.1 MB and the NCBI asset is 22 KB. All anchor genes are present (PCSK9, APOB, TCF7L2, LDLR, APOE/TOMM40/APOC1, APOL1/MYH9, PNPLA3/SAMM50).
