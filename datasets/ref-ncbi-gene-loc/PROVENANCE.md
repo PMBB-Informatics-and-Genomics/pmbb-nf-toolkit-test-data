@@ -12,7 +12,7 @@ This file is built by us from the NCBI RefSeq annotation. It is **not** MAGMA's 
 | URL | https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_000001405.40-RS_2024_08/GCF_000001405.40_GRCh38.p14_feature_table.txt.gz |
 | Release | NCBI RefSeq annotation release GCF_000001405.40-RS_2024_08 (published 2024-08-27), GRCh38.p14 |
 | sha256 | `c475b562d0d97a2958ce3968305923e6efaaefff54ffd294bc671eb7d78ed3d1` (md5 `425c916a319bd33482b5b12582e30e7d`, as in the release's `md5checksums.txt`) |
-| Licence | NCBI molecular databases are public domain / freely redistributable, with no NCBI restrictions on use (https://www.ncbi.nlm.nih.gov/home/about/policies/). |
+| Licence | NCBI molecular databases are public domain / freely redistributable, with no NCBI restrictions on use (https://www.ncbi.nlm.nih.gov/home/about/policies/). <!-- scrub:allow: public NCBI URL, not a local path --> |
 | Panel | `datasets/_common/regions.bed` (R1-R7) and `datasets/_common/backbone_chr22_hm3.bed` |
 
 Why RS_2024_08: it is the frozen RefSeq release closest in time to Ensembl 113 (Oct 2024), which every other dataset here uses. The newest (RS_2026_11) was not chosen, to keep the NCBI and Ensembl gene models from the same period.
