@@ -14,7 +14,7 @@ Every toolkit pipeline must have a public test dataset that runs its main path e
 - Toy references built from public data, such as a small LD panel, a VEP cache cut down to one region, or a toy BESD eQTL file.
 - Simulated genotypes, phenotypes and summary statistics.
 
-**Never add anything derived from PMBB data**, not even summary-level data, and not even while this repo is private. Git history and release assets become public when the repo does.
+**Never add anything derived from PMBB data**, not even summary-level data. This repo is public, including its git history and release assets.
 
 ## Data we can't redistribute
 
@@ -63,7 +63,7 @@ The dataset name is the inventory's `dataset_id` in lower case with hyphens, so 
     GH_TOKEN: ${{ github.token }}
 ```
 
-`github.token` can read release assets only while this repo is public. While it is private, a pipeline repo needs a token with read access to this repo.
+The repo is public, so pipeline CI downloads release assets by URL with no token.
 
 Each pipeline lists the dataset it uses in the feasibility entry in its own `tests/README.md`: the dataset, its source and licence, its size, the CI runtime, and the §7a option used.
 
