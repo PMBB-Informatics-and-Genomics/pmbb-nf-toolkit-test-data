@@ -15,12 +15,12 @@ d(dataset_id="CORE_1KG_HG38_PANEL_GENO", name="1000G 30x hg38 region-panel multi
   feasibility="high", blocker="n", notes="Highest-leverage item: about 20 modules can use it. Decision D3 (docs/DECISIONS.md). Singletons/doubletons in R1-R7 dropped for the 100 MB size budget (PCSK9 Y142X, AC 1, is not in the fixture; C679X AC 4 and R46L AC 5 are). No per-chromosome split of the all-sample files (one plink2 --chr call)", verified="y")
 
 d(dataset_id="CORE_SIM_PHENO_COVAR", name="Simulated phenotypes/covariates for the 1KG fixture",
-  description="Binary, quantitative and time-to-event traits plus age, sex, PC1-10 and cohort columns for CORE_1KG_HG38_PANEL_GENO samples. Planted causal variants with known effects, and exposure columns for exposure PheWAS. Includes cohort 0/1 table, related list and sex-specific list",
-  data_category="phenotypes/covariates", file_formats="csv; txt", genome_build="n/a", ancestries="AFR;AMR;EAS;EUR;SAS",
-  current_status="missing", current_location="", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
-  full_size_approx="<1 MB", test_size_approx="<1 MB", storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="Seeded Python script: PCs from plink2 --pca on fixture; y = sum(beta*G) + covars + noise; liability threshold for binary; Weibull for survival",
-  feasibility="high", blocker="n", notes="Replaces every PMBB data_csv default. Keep the generator script plus a truth table of causal variants", verified="n/a")
+  description="Simulated phenotypes/covariates for the 500 CORE_1KG_HG38_PANEL_GENO samples: SEX (from samples.tsv), AGE, PC1-10 (plink2 --pca on the chr22 backbone), y_quant, y_quant_null, y_binary, y_binary_female (sex-specific), surv_event + surv_time_days (Weibull PH), exposures exp_bin + exp_cont. Planted causal variants: APOE e4 (R5, common), rare LDLR burden (R4, 7 variants), APOL1 G1 (R6, AFR-only), PNPLA3 I148M (R7), TCF7L2 rs7903146 (R3), APOE e2 (female-only trait). Ships truth.tsv, a data dictionary and sex_specific_phenos.txt. Cohort 0/1 tables, related list and random sample list are in SYN_COHORT_TABLES (kg_panel.*)",
+  data_category="phenotypes/covariates", file_formats="csv; tsv; txt", genome_build="n/a", ancestries="AFR;AMR;EAS;EUR;SAS",
+  current_status="exists in repo", current_location="release core-sim-pheno-covar-v1", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
+  full_size_approx="<1 MB", test_size_approx="86 KB (5 files)", storage="shared test-data repo release asset", ci_tier="core",
+  build_recipe="datasets/core-sim-pheno-covar/build.sh + simulate.py: genotypes from release core-1kg-hg38-panel-geno-v1 (sha-checked); PCs = plink2 --pca 10 on backbone SNPs outside R6/R7, MAF>=0.05, --indep-pairwise 500kb 0.2; LDLR burden = MAC<=9 variants in the Ensembl 113 canonical CDS +/-10 bp; numpy legacy RandomState(20261202); liability threshold (top 30%) for binary; Weibull PH for survival; plink2 --glm + OLS burden check in the manifest; byte-identical rebuild (--verify)",
+  feasibility="high", blocker="n", notes="Decision D6 (simulated phenotypes). Replaces every PMBB data_csv default. With N=500, assert direction and p<1e-5 (v1: every y_quant planted term p<5e-8; TCF7L2 for y_binary p=1.4e-7; APOE e2 for y_binary_female p=1.5e-7; null p=0.71), not exact values. Use with syn-cohort-tables-v1 kg_panel.cohorts.csv", verified="n/a")
 
 d(dataset_id="CORE_SIM_SUMSTATS_CHR22", name="Simulated chr22 GWAS sumstats with planted signals (multi-ancestry, standard schema)",
   description="GWAS sumstats per ancestry (EUR, AFR, ...) and several correlated traits with known h2/rg, in post-GWAS standard schema CHR,POS,SNP,A1,A2,BETA,SE,P,EAF (+N, n_cases). Either from running Plink_2.0_GWAS/SAIGE on the core fixture, or simulated directly from 1KG LD",
@@ -90,12 +90,12 @@ d(dataset_id="SYN_SAIGE_SPARSE_GRM", name="SAIGE extdata sparse GRM (existing)",
   feasibility="high", blocker="n", notes="", verified="y")
 
 d(dataset_id="SYN_COHORT_TABLES", name="Cohort membership / related / sample lists (existing)",
-  description="*.COHORTS.csv (POP1-3 0/1), related_samplelist.txt, random sample lists",
-  data_category="sample/ancestry metadata", file_formats="csv; txt", genome_build="n/a", ancestries="n/a",
-  current_status="exists in repo", current_location="Plink_2.0_GWAS/test_data; saige-family-dev test_data; Plink2_Score/test_data",
-  strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes", full_size_approx="<100 KB", test_size_approx="<100 KB",
-  storage="shared test-data repo release asset", ci_tier="core", build_recipe="Keep; add a 1KG-superpop version alongside CORE_SIM_PHENO_COVAR",
-  feasibility="high", blocker="n", notes="Production defaults are PMBB sample tables on the LPC", verified="n/a")
+  description="Cohort 0/1 tables, related-sample lists and random-sample lists. kg_panel.*: for the 500 core-fixture samples: cohorts.csv (IID + ALL, ALL_F, ALL_M, {AFR,AMR,EAS,EUR,SAS}_{ALL,F,M}), related_samplelist.txt (10 IDs, synthetic: not real relatives), random_sample_list.txt (#FID IID, 400). saige_extdata.*: the existing tables for the SAIGE example samples (1a1..): cohorts.csv (IID,POP1-3), cohorts.IND_ID.csv, related_samplelist.txt (13), random_sample_list.txt (777), one deduplicated copy each",
+  data_category="sample/ancestry metadata", file_formats="csv; txt", genome_build="n/a", ancestries="AFR;AMR;EAS;EUR;SAS",
+  current_status="exists in repo", current_location="release syn-cohort-tables-v1",
+  strategy="synthetic", source_url="(generated); saige_extdata.* from public github.com/PMBB-Informatics-and-Genomics pmbb-nf-toolkit-plink-2.0-gwas@3fb77ea, pmbb-nf-toolkit-saige-family@b4d4891, pmbb-nf-toolkit-plink2-score@656ffb1", license="ours", redistributable="yes", full_size_approx="<100 KB", test_size_approx="68 KB (7 files)",
+  storage="shared test-data repo release asset", ci_tier="core", build_recipe="datasets/syn-cohort-tables/build.sh: kg_panel.* from datasets/_common/samples.tsv via make_kg_cohorts.py (seeded sha256 ranking, nftk-cohort-v1); saige_extdata.* fetched byte-for-byte from the public pipeline repos at pinned commits and checked against pinned sha256 values; byte-identical rebuild (--verify)",
+  feasibility="high", blocker="n", notes="Decision D7 (cohort tables). Pairs with CORE_SIM_PHENO_COVAR (kg_panel.*) and SYN_SAIGE_EXTDATA_* (saige_extdata.*). The kg_panel related list only exercises related_list: the 1000G set is unrelated by design. Pipeline repos can delete their 42+6+5+4 copies once CI fetches this release. Production defaults are PMBB sample tables on the LPC", verified="n/a")
 
 d(dataset_id="SYN_SAIGE_GROUP_FILES", name="Toy SAIGE group files (existing)",
   description="group_new_snpid.chrN.txt / group_new_rsid_rare_vars_chrN.txt with GENE1.. var/anno lines (lof, missense)",

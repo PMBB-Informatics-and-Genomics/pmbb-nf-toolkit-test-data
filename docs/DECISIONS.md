@@ -140,3 +140,52 @@ ClinVar **2026-11-22** (`vcf_GRCh38/archive_2.0/2026/clinvar_20261122.vcf.gz`: t
 - **Inventory:** D3 convention (`exists in repo`, `release <tag>`).
 
 **Result:** Ensembl assets are 2.1 MB and the NCBI asset is 22 KB. All anchor genes are present (PCSK9, APOB, TCF7L2, LDLR, APOE/TOMM40/APOC1, APOL1/MYH9, PNPLA3/SAMM50).
+
+## D6 — Simulated phenotypes and covariates (CORE_SIM_PHENO_COVAR) (2026-12-02, agent, BUILD_PLAN step 4)
+
+**Decision:** `datasets/core-sim-pheno-covar/build.sh` + `simulate.py` write one comma-separated `data_csv` (`core_sim_pheno_covar.csv`, id column `IID`, 500 rows in `samples.tsv` order, missing = `NA`), a data dictionary, `truth.tsv` and `sex_specific_phenos.txt`. Release `core-sim-pheno-covar-v1`, 86 KB.
+
+**Choices and why:**
+- **Planted causal variants** (all in the core fixture, all ALT = effect allele):
+  - APOE e4 `chr19:44908684:T:C` (common, R5)
+  - a rare LDLR burden (R4): the 7 variants with minor allele count ≤ 9 (MAF < 1%) in the Ensembl 113 canonical LDLR CDS (ENST00000558518) ± 10 bp. That is 36 alleles in 32 carriers, all with the same effect.
+  - APOL1 G1 `chr22:36265860:A:G` (R6; 56 of 200 AFR alleles, absent elsewhere)
+  - PNPLA3 I148M (R7)
+  - TCF7L2 rs7903146 (R3)
+  - APOE e2 rs7412 (for a sex-specific trait)
+
+  This covers the plan's three required cases plus a non-coding signal and a sex-specific trait. The LDLR set is chosen by position, not by VEP consequence, because the VEP cache is a separate, parallel dataset. Three variants are coding and four are splice-region intronic, so `truth.tsv` lists each one and mask-based tests can compute the overlap.
+- **Traits:**
+  - `y_quant`: genetic terms + AGE + sex + `exp_cont` + 0.4·z(PC1). The PC1 term is deliberate ancestry-correlated confounding, so leaving PCs out shows inflation.
+  - `y_quant_null`: noise only.
+  - `y_binary`: liability threshold with the top 30% as cases, 150 cases.
+  - `y_binary_female`: females only, NA for males, 75 cases.
+  - Survival: Weibull proportional hazards (shape 1.5, baseline median 10 years), with Uniform(1, 15)-year censoring and administrative censoring at 12 years; 253 events. Time is in integer days.
+  - Exposures: `exp_bin` (P = 0.3, 25 values set to NA, which exercises the `<cohort>__<exposure>` restricted cohorts) and `exp_cont`. Both have planted effects.
+- **Effect sizes** were raised from the first draft (APOE e4 0.5→0.8, APOL1 G1 0.8→1.0, LDLR 1.0→1.5) because after PC adjustment (APOE e4, APOL1 and the LDLR carriers are AFR-enriched) the first draft gave p ≈ 1e-3. In v1, every y_quant planted term has p < 5e-8 in `plink2 --glm` with AGE, sex and PC1–4 (the numbers are recorded in the manifest). N = 500 is small, so tests should assert direction and p < 1e-5, not exact values.
+- **Covariates:** SEX uses PLINK 1/2 coding, the same as the `.psam`. Plink_2.0_GWAS `standardize_phenos.py` keeps {1,2} as is, and SAIGE takes it as a categorical covariate. AGE is Uniform(20, 80). PC1–10 come from `plink2 --pca` on the chr22 backbone SNPs outside R6/R7 (MAF ≥ 0.05, `--indep-pairwise 500kb 0.2`, 2,889 SNPs). Each PC's sign is fixed so its third moment is positive.
+- **Determinism:** all draws come from numpy's legacy `RandomState(20261202)`, whose streams numpy promises not to change (the newer `Generator` doesn't promise that), in a fixed documented order. Floats are written with fixed decimals, and cases are assigned by rank. Rebuilds are byte-identical, and `--verify` diffs against `SHA256SUMS`.
+- **plink2 b1.4 `--export A` counts REF**, not ALT. `simulate.py` reads the counted allele from the column header and converts to ALT counts, and the manifest's glm results are converted to the ALT allele.
+- **Split from SYN_COHORT_TABLES:** the inventory description had cohort tables and the related list inside this dataset. They now live in `syn-cohort-tables-v1` (`kg_panel.*`), so every cohort and sample-list table is in one release. This dataset holds only per-sample phenotype, covariate and exposure values.
+
+## D7 — Cohort tables (SYN_COHORT_TABLES): new 1000G set + deduplicated existing set (2026-12-02, agent, BUILD_PLAN step 4)
+
+**Decision:** one release, `syn-cohort-tables-v1` (68 KB), with two sets of files.
+- **`kg_panel.*`** is new, for the 500 core samples:
+  - `cohorts.csv`: `IID` + `ALL`, `ALL_F`, `ALL_M`, `{ANC}_ALL`, `{ANC}_F`, `{ANC}_M`.
+  - `related_samplelist.txt`: 10 IDs.
+  - `random_sample_list.txt`: `#FID IID` + 400.
+- **`saige_extdata.*`** is the existing set, the tables the current pipeline tests use with the SAIGE example samples:
+  - `cohorts.csv` (`IID,POP1,POP2,POP3`) and `cohorts.IND_ID.csv` (the same table with an `IND_ID` id column, used by the SGATE survival tests)
+  - `related_samplelist.txt` (13 IDs)
+  - `random_sample_list.txt` (777 IDs)
+
+**Options considered:** (a) publish only the new 1000G tables; (b) publish only the deduplicated existing ones; (c) both.
+
+**Why (c):** the inventory recipe says "Keep; add a 1KG-superpop version". The existing files exist as 42 + 6 + 5 + 4 identical copies across the pipeline repos (Plink_2.0_GWAS, the SAIGE family, Plink2_Score). They pair with the SAIGE extdata genotypes (step 11), so one copy here lets those repos delete theirs. The new set pairs with the core fixture and `core-sim-pheno-covar-v1`.
+
+**Details:**
+- The existing files are fetched byte for byte from the **public** pipeline repos at pinned commits (plink-2.0-gwas 3fb77ea, saige-family b4d4891, plink2-score 656ffb1; saige-family and plink2-score are MIT) and checked against sha256 values pinned in `build.sh`. They are not copied from any LPC location.
+- Cohort names follow the superpopulation × sex pattern of production cohort names. The `_F`/`_M` cohorts serve `sex_strat_cohort_list`.
+- **The kg_panel related list is synthetic** (2 per superpopulation, picked by seeded hash). The 2,504 phase-3 set is unrelated by design. KING (`plink2 --make-king-table`) on the panel at 0.0442 only flags cross-superpopulation pairs that share admixture, which are not relatives. Publishing those as "related" would be misleading, and the list only needs to exercise the `related_list` / `--remove` path.
+- Sample picks use `sha256("nftk-cohort-v1:<purpose>:<sample>")` ranking within each superpopulation, the same method as D1.4. Rebuilds are byte-identical, and `--verify` checks them.
