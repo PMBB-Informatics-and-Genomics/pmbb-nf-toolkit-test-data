@@ -68,7 +68,8 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 - [ ] Follow-up in phenotyping (not this repo): optionally note in the README that `ref-sex-specific-code-lists-v1` publishes the `community/sex_specific` YAMLs plus expanded lists. When a YAML changes, publish `-v2`.
 - [x] `build-dataset` workflow: builds one dataset on a runner, checks `SHA256SUMS`, optionally publishes the release (2026-12-02).
 - [ ] Optional: a scheduled run of `build-dataset` over all datasets, so that the recipes keep working.
-- [ ] Optional: a CI job that runs `inventory/src/build.py` and the overhaul scrub check on every push.
+- [x] Inventory check: pre-commit hook + `inventory` workflow run `inventory/src/build.py` and fail on stale CSVs (2026-12-03).
+- [ ] Optional: run the overhaul scrub check in CI on every push (needs the `pmbb-nf-toolkit-actions` scrub action to be reachable from this repo).
 
 ## Before making the repo public
 

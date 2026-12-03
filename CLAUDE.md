@@ -17,7 +17,7 @@ The repo is private for now and goes public in Phase 2, before pipeline CI fetch
 - Pick the CI version with the inventory's strategy ladder (`inventory/README.md`): synthetic → public subset → toy-built-from-public → public full → fetch-on-the-fly.
 - **Data we can't redistribute** (licence forbids it, or the provider requires users to make an account to download): never publish it or a subset of it as a release asset. CI uses a synthetic stand-in with identical headers. For users who want the real data, the dataset folder has a `DOWNLOAD.md` that either links the provider's own download page or gives a short set of steps (≤ 5: make an account, accept terms, which file to fetch, where to put it, then run `build.sh <downloaded file>`). Inventory value: `storage = instructions only`. See README "Data we can't redistribute".
 - Real GWAS sumstats: public databases that need no account (NHGRI-EBI GWAS Catalog, Open Targets; prefer CC0) are fine. Not OpenGWAS (account tokens, IP blocks).
-- Inventory: edit `inventory/src/*_rows.py`, then run `python3 inventory/src/build.py`. Never hand-edit the generated CSVs, and never hand-edit `pipelines` / `n_pipelines` / `n_usages` (computed from usage).
+- Inventory: edit `inventory/src/*_rows.py`, then run `python3 inventory/src/build.py`. Never hand-edit the generated CSVs, and never hand-edit `pipelines` / `n_pipelines` / `n_usages` (computed from usage). The pre-commit hook (`.pre-commit-config.yaml`) and the `inventory` workflow both fail when the CSVs don't match `build.py`'s output.
 - When a dataset is added or its status changes, update its inventory row (`current_status`, `current_location`) and tick or add items in `TODO.md`.
 
 ## Project Index
@@ -36,6 +36,8 @@ The repo is private for now and goes public in Phase 2, before pipeline CI fetch
 - `datasets/_common/` - shared files: `regions.bed` + `backbone_chr22_hm3.bed` (the region panel), `samples.tsv`, `environment.yml` (tools), downloaders; cache in `_common/cache/` (gitignored)
 - `docs/BUILD_PLAN.md` - how to build everything; `docs/DECISIONS.md` - decisions log
 - `.github/workflows/build-dataset.yml` - builds (and optionally publishes) one dataset on a GitHub runner
+- `.github/workflows/inventory.yml` - runs `inventory/src/build.py` on push/PR and fails if the CSVs are stale
+- `.pre-commit-config.yaml` - local hook: regenerates the inventory CSVs when `inventory/` changes
 - Release tags: `<name>-v<N>`
 
 ## Runner limits

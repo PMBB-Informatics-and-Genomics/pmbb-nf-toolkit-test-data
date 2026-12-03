@@ -1,0 +1,12 @@
+# Install once per clone: pre-commit install
+repos:
+  - repo: local
+    hooks:
+      # Regenerates inventory/*.csv from inventory/src/*_rows.py and validates the rows.
+      # If the CSVs change, the commit stops: stage the regenerated CSVs and commit again.
+      - id: inventory-build
+        name: inventory build (inventory/src -> inventory/*.csv)
+        entry: python3 inventory/src/build.py
+        language: system
+        files: ^inventory/
+        pass_filenames: false

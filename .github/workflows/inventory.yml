@@ -1,0 +1,22 @@
+name: inventory
+on:
+  push:
+    branches: [main]
+    paths: ['inventory/**', '.github/workflows/inventory.yml']
+  pull_request:
+    paths: ['inventory/**', '.github/workflows/inventory.yml']
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate rows and regenerate CSVs
+        run: python3 inventory/src/build.py
+      - name: CSVs match their source
+        run: |
+          if ! git diff --exit-code -- inventory/datasets.csv inventory/usage.csv; then
+            echo "::error::inventory/*.csv is out of date. Run 'python3 inventory/src/build.py' and commit the CSVs (or install the hook: pre-commit install)."
+            exit 1
+          fi
