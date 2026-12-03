@@ -1,0 +1,40 @@
+# sha256 of the filtered LOKI loader inputs (build.sh make_sources). NCBI Gene snapshot:
+# Homo_sapiens.gene_info.gz	Tue, 01 Dec 2026 08:20:49 GMT
+# gene2ensembl.gz	Tue, 01 Dec 2026 08:05:50 GMT
+# gene2refseq.gz	Tue, 01 Dec 2026 08:11:26 GMT
+# gene2unigene	Wed, 19 Jun 2019 23:03:25 GMT
+# gene_history.gz	Tue, 01 Dec 2026 08:11:40 GMT
+# gene_refseq_uniprotkb_collab.gz	Tue, 01 Dec 2026 10:13:05 GMT
+e4a9c02c77d6cda3bb47c6ff2432db78166c8c39bb35a3b5d589b4e6a707129d  dbsnp/RsMergeArch.bcp.gz
+4c6ddb3379a1ab18c885906ea6aa2481b114100017a416eb76fe55f8c7c9ceed  dbsnp/chr_1.txt.gz
+e7a986227789f1a6f0036315a8ff09ace9790d04cceb37bd1705bdb612c55c56  dbsnp/chr_10.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_11.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_12.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_13.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_14.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_15.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_16.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_17.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_18.txt.gz
+c8f800acc0e1d86d3a477f6780c6c059e79d611c406713683da55858bca22448  dbsnp/chr_19.txt.gz
+b4f6020af9305ec33c61584e01a51fa7ac28134127899b53f15c2ac06cdd4178  dbsnp/chr_2.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_20.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_21.txt.gz
+acd0f414812ef4e646c3f7cd865353ba2073508b643dae797505c0d7aa79647c  dbsnp/chr_22.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_3.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_4.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_5.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_6.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_7.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_8.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_9.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_MT.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_PAR.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_X.txt.gz
+cbb189ada4fc6e87ee08d8f0ed1f9d116bed225a98d12a8b5c19e225e5a1cb81  dbsnp/chr_Y.txt.gz
+b7acea771eefcebf47155ccb0a8a8097c0e77117353bdd2e62d4fba6a33aae7e  entrez/Homo_sapiens.gene_info.gz
+89c0528f313d4d75aca46238bc7b26fe24f36690dad80acabd4b123dce998411  entrez/gene2ensembl.gz
+6b15bb99bad69fc000573ebaf9c16b0087f3a0ebd59dc0c5d24992753e5fd686  entrez/gene2refseq.gz
+f3ee2d04e70821104cdef0a825aad67f9cc39ca6342b07d20d84a39b017e4f42  entrez/gene2unigene
+637bca7fe934b01166c7cf59561c234dc5ef4e2ca03907a0b0708f8e8f81c367  entrez/gene_history.gz
+e3e4bf1951d35af56cf2d67b0885b5d5a95142f8febd25f2588b445f38907182  entrez/gene_refseq_uniprotkb_collab.gz

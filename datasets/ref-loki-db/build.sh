@@ -6,7 +6,7 @@
 #   build.sh                  build into out/ (removes any old out/ first)
 #   build.sh --verify         build into a temp dir and compare against the committed SHA256SUMS
 #   build.sh --sources FILE   build from a published loki_panel_sources.tar.gz (exact rebuild,
-#                             no NCBI downloads needed); combine with nothing else
+#                             no NCBI downloads needed); may be combined with --verify
 #   build.sh --refresh        accept a new NCBI Gene snapshot (rewrites sources.manifest.tsv;
 #                             publish the result as a new release version)
 #
@@ -33,6 +33,7 @@ COMMON="$(cd "${HERE}/../_common" && pwd)"
 CACHE="${COMMON}/cache/loki"
 PANEL_VCF="${COMMON}/cache/1kg_panel/1kGP_30x_panel500.vcf.gz"
 REGIONS_BED="${COMMON}/regions.bed"
+BACKBONE_BED="${COMMON}/backbone_chr22_hm3.bed"
 MANIFEST="${HERE}/sources.manifest.tsv"
 P="loki_panel"
 
@@ -61,7 +62,7 @@ GENE_FILES=(
     "gene2unigene ARCHIVE/gene2unigene 0"
 )
 # ---- panel cut (DECISIONS.md) --------------------------------------------------------------
-GENE_PAD_BP=500000            # genes overlapping R1-R7 +/- 500 kb, plus every chr22 gene
+GENE_PAD_BP=0                 # genes overlapping R1-R7 or the chr22 backbone span (as in D5)
 FIXED_TIME="2026-12-02 00:00:00"  # replaces the build-time timestamps LOKI stores
 
 log() { printf '[ref-loki-db] %s\n' "$*" >&2; }
@@ -139,7 +140,7 @@ make_sources() {
     # positions of every record in the shared 1000G panel subset (R1-R7 + chr22 backbone)
     bcftools query -f '%CHROM\t%POS\t%REF\t%ALT\n' "${PANEL_VCF}" > "${w}/panel_positions.tsv"
     python3 -I "${HERE}/scripts/filter_sources.py" \
-        --regions "${REGIONS_BED}" --pad "${GENE_PAD_BP}" \
+        --regions "${REGIONS_BED}" --backbone "${BACKBONE_BED}" --pad "${GENE_PAD_BP}" \
         --positions "${w}/panel_positions.tsv" \
         --gene-dir "${CACHE}/ncbi_gene" --dbsnp-dir "${CACHE}/dbsnp_b151" \
         --out "${src}" --counts "${w}/source_counts.tsv"
@@ -187,12 +188,17 @@ build() {
     pack_sources "${w}/src" "${out}/${P}_sources.tar.gz"
 
     # loki-build.py, unmodified, offline (--cache-only) from the filtered archive.
+    # LOKI assigns row ids while iterating Python sets of strings, so the hash seed is fixed
+    # (PYTHONHASHSEED=0). -I would ignore that variable, so isolation is done by hand instead:
+    # no user site (-s), no script/cwd on sys.path (-P), PYTHON* path variables unset, and an
+    # empty working directory.
     log "running loki-build.py (entrez, dbsnp)"
     mkdir -p "${w}/lokitmp"
-    python3 -I "${HERE}/scripts/run_loki.py" "${bf}" "${bf}/loki-build.py" \
+    (cd "${w}/lokitmp" && env -u PYTHONPATH -u PYTHONHOME -u PYTHONSTARTUP PYTHONHASHSEED=0 \
+    python3 -s -P "${HERE}/scripts/run_loki.py" "${bf}" "${bf}/loki-build.py" \
         --knowledge "${w}/${P}.db" --from-archive "${out}/${P}_sources.tar.gz" --cache-only \
         --temp-directory "${w}/lokitmp" --update entrez dbsnp \
-        --option dbsnp merges=yes,roles=no --finalize --verbose > "${w}/loki-build.log" 2>&1 \
+        --option dbsnp merges=yes,roles=no --finalize --verbose) > "${w}/loki-build.log" 2>&1 \
         || { tail -40 "${w}/loki-build.log" >&2; exit 1; }
     if grep -q 'ERROR' "${w}/loki-build.log"; then grep 'ERROR' -A5 "${w}/loki-build.log" >&2; exit 1; fi
 

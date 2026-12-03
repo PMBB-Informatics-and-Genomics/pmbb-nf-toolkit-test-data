@@ -418,3 +418,37 @@ PRS-CSx (commit bdf5f30) ran with `--pop=EUR,AFR --meta=True` on chr1/19/22 and 
 
 **Options considered:** fetch at run time plus actions/cache (the earlier inventory value); publishing phecode 1.2 from the PheWAS R package (GPL-3).
 **Why:** PhecodeX has no licence. phecode 1.2 is GPL-3 inside the R package but comes from phewascatalog, which states no licence. Core CI only needs a table to join on `PHENO`. A GPL-3 phecode 1.2 release is still possible later if extended tests need real labels.
+
+## D24 — Mini LOKI DB for Biofilter 2.4.3: sources, slice rule, reproducibility (2026-12-02, agent, BUILD_PLAN step 9)
+
+**Decision:** `datasets/ref-loki-db/build.sh` builds `loki_panel.db` with Biofilter 2.4.3's own `loki-build.py`, unmodified and offline (`--cache-only --from-archive`). The inputs are NCBI Entrez Gene and dbSNP b151 loader files, cut down to the panel first. It is published as release `ref-loki-db-v1`:
+- `loki_panel.db` (22 MB)
+- `loki_panel_sources.tar.gz` (7.5 MB, the filtered loader inputs)
+- `loki_panel.manifest.tsv`
+
+29 MB in total.
+
+**Choices and why:**
+- **Real loki-build.py, not a hand-made SQLite.** The schema, indexes, zones and settings are exactly what Biofilter 2.4.3 expects. The toolkit containers run 2.4.3, and the 4.x Parquet bundle is a different format.
+- **Sources: entrez + dbsnp only.** The toolkit only uses Biofilter for position → rsID / gene / upstream / downstream annotation (`BIOFILTER_POSITIONS`). Pathway, GWAS and chain sources are not loaded.
+- **dbSNP b151 (GRCh38.p7)** is the last build with the `chr_rpts` format that LOKI 2.4.3 reads. It has been frozen since 2018, and its md5s are pinned. The LOKI default options are kept (`suspect=no`, `unvalidated=yes`, `withdrawn=no`), plus `merges=yes,roles=no`. Roles need the multi-GB `SNPContigLocusId` table and are unused by the toolkit.
+- **Gene set = the same rule as D5:** genes with a GRCh38 primary-assembly placement overlapping R1-R7 or the chr22 backbone span (chr22:15,293,368-50,794,690), with real coordinates. All NCBI gene types are kept, as in a full LOKI build: 5,605 genes, 569 of them protein-coding. The previous agent's draft used "every chr22 gene + R1-R5 ±500 kb". It was dropped because it put genes outside the panel.
+- **SNPs = dbSNP rows at positions of the shared 1000G panel VCF** (POS, and also POS+1 for indels, because dbSNP reports deletions at the first deleted base): 249,498 loci, 81,736 merges.
+- **NCBI Gene changes daily.** A human-only snapshot (Last-Modified 2026-12-01) is cached. The filtered inputs are pinned by content sha256 in the committed `sources.manifest.tsv` and published as `loki_panel_sources.tar.gz`:
+  - `build.sh --sources <tar.gz>` gives an exact rebuild with no NCBI downloads;
+  - `--refresh` accepts a new snapshot, which must then be published as v2.
+  The DB also stores the gzip sizes/md5 of the loader files, so the `--sources` path is the reliable exact rebuild on other machines.
+- **Reproducibility:** byte-identical rebuilds (`--verify` passes, with and without `--sources`). What was needed:
+  - `PYTHONHASHSEED=0`, because LOKI assigns row IDs while iterating sets of strings. Because of this, loki-build.py runs with `-s -P`, `PYTHON*` path variables unset and an empty cwd, instead of `-I`, which would ignore the seed.
+  - Fixed `source.updated` / `source_file.modified` timestamps, then VACUUM.
+  - A deterministic tar.gz.
+- **Runtime shims (`scripts/run_loki.py`, no source edits)** let 2.4.3 run on the env's Python 3.12 / apsw 3.54:
+  - a `wget` stub;
+  - `'rU'` mapped to `'r'`;
+  - the `'SQLError: '` prefix restored on apsw "no such database" errors;
+  - `FileFinder.find_module` re-added.
+- **Smoke test in build.sh:** `biofilter.py` annotates 8 key fixture variants with the expected rsID and gene: PCSK9 rs11591147, APOB rs693, TCF7L2 rs7903146, LDLR rs688, APOE rs429358/rs7412, APOL1 rs60910145, PNPLA3 rs738409. APOL1 G1 rs73885319 is flagged "suspect" in dbSNP b151 and LOKI drops it by default (so does the production DB), so the other G1 SNP is used. Biofilter reports a gene only for positions with an rsID.
+- **Consumer check:** in python:3.10-slim + Biofilter 2.4.3 (the Plink_2.0_GWAS Dockerfile setup), the DB annotates correctly with apsw 3.39.4 / 3.41.2 / 3.44.2. With the current pip default apsw (3.54), stock Biofilter 2.4.3 crashes on any knowledge DB (`apsw.SQLError: no such database: db`), so the pipeline Dockerfiles need `apsw<3.45`. That is a change in other repos, so it was reported, not made.
+- **Licence:** NCBI Gene / dbSNP are public domain. The UniProtKB cross-references (from `gene_refseq_uniprotkb_collab`) are CC BY 4.0 and attributed in PROVENANCE.md. Biofilter (MIT) is only used to build and is not redistributed.
+
+**Result:** 29 MB (inventory guess was < 20 MB; the extra is mostly NCBI "biological-region" genes on chr22 and the shipped source archive), well under the 500 MB asset budget. The build takes about 2 min from cache; the first run downloads about 3.5 GB of dbSNP reports.

@@ -15,15 +15,16 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 bf_dir, db, work = sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3])
 
-# (variant ID as in the core fixture, expected rsID, expected gene)
+# (variant ID as in the core fixture .bim, expected rsID, expected gene). Biofilter reports a
+# gene only for positions it maps to an rsID, so every key variant needs one.
 KEY = [
     ("chr1:55039974:G:T", "rs11591147", "PCSK9"),      # PCSK9 R46L
-    ("chr2:21001429:G:A", "rs693", "APOB"),            # APOB synonymous, GWAS lipids
+    ("chr2:21009323:G:A", "rs693", "APOB"),            # APOB T2515T, GWAS lipids
     ("chr10:112998590:C:T", "rs7903146", "TCF7L2"),    # T2D
-    ("chr19:11089463:G:A", None, "LDLR"),              # inside LDLR (gene only)
+    ("chr19:11116926:C:T", "rs688", "LDLR"),           # LDLR N591N, GWAS LDL-C
     ("chr19:44908684:T:C", "rs429358", "APOE"),        # APOE e4
     ("chr19:44908822:C:T", "rs7412", "APOE"),          # APOE e2
-    ("chr22:36265860:A:G", "rs73885319", "APOL1"),     # APOL1 G1
+    ("chr22:36265988:T:G", "rs60910145", "APOL1"),     # APOL1 G1 (I384M; rs73885319 is dbSNP-suspect)
     ("chr22:43928847:C:G", "rs738409", "PNPLA3"),      # PNPLA3 I148M
 ]
 

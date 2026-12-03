@@ -5,8 +5,10 @@ Biofilter 2.4.3's loki/loaders/loki_source_{entrez,dbsnp}.py read, so loki-build
 them unmodified with --cache-only. Every .gz is a single gzip member (LOKI's zfile() reads only
 the first member, so bgzip output would be truncated). Input row order is kept.
 
-Genes: every human gene with a GRCh38 primary-assembly (NC_) placement on chr22, or overlapping
-an R1-R5 region (regions.bed, chr1/2/10/19) +/- --pad bp. All rows of those genes are kept in
+Genes: every human gene with a GRCh38 primary-assembly (NC_) placement that overlaps one of
+R1-R7 (regions.bed) +/- --pad bp, or the chr22 backbone span (first to last SNP of
+backbone_chr22_hm3.bed; the same gene-set rule as ref-ensembl-gene-coords / ref-ncbi-gene-loc).
+Genes keep their real coordinates (overlap, not containment). All rows of those genes are kept in
 gene_info, gene2refseq, gene_history, gene2ensembl, gene2unigene; uniprot rows are kept for
 their RefSeq proteins.
 
@@ -71,8 +73,23 @@ def load_regions(path, pad):
     return regions
 
 
+def load_backbone_span(path):
+    lo, hi = None, None
+    with open(path) as fh:
+        for line in fh:
+            if not line.strip() or line.startswith("#"):
+                continue
+            f = line.split("\t")
+            if f[0] not in ("chr22", "22"):
+                sys.exit("backbone is expected on chr22 only")
+            s, e = int(f[1]), int(f[2])
+            lo = s if lo is None else min(lo, s)
+            hi = e if hi is None else max(hi, e)
+    return ("22", lo, hi)
+
+
 def select_genes(gene2refseq, regions):
-    """GeneIDs with a GRCh38 NC_ placement on chr22 or overlapping a padded region."""
+    """GeneIDs with a GRCh38 NC_ placement overlapping a (padded) region or the backbone span."""
     nc = {"NC_%06d" % int(c): c for c in PANEL_CHRS}
     keep = set()
     lines = gz_lines(gene2refseq)
@@ -84,7 +101,7 @@ def select_genes(gene2refseq, regions):
             continue
         chrom = nc[acc]
         start, end = int(w[9]) + 1, int(w[10]) + 1  # LOKI adds 1 to the 0-based interval
-        if chrom == "22" or any(c == chrom and start <= e and end > s for c, s, e in regions):
+        if any(c == chrom and start <= e and end > s for c, s, e in regions):
             keep.add(int(w[1]))
     return keep
 
@@ -104,6 +121,7 @@ def filter_by_gene(src, dst, col, genes, gz=True):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--regions", required=True)
+    ap.add_argument("--backbone", required=True, help="backbone_chr22_hm3.bed")
     ap.add_argument("--pad", type=int, required=True)
     ap.add_argument("--positions", required=True, help="CHROM POS REF ALT of the panel VCF")
     ap.add_argument("--gene-dir", required=True)
@@ -120,7 +138,7 @@ def main():
     counts = []
 
     # ---- entrez -----------------------------------------------------------------------------
-    regions = [r for r in load_regions(a.regions, a.pad) if r[0] != "22"]
+    regions = load_regions(a.regions, a.pad) + [load_backbone_span(a.backbone)]
     genes = select_genes(g("gene2refseq.gz"), regions)
     # keep only genes that gene_info knows (LOKI drops the rest as orphans anyway)
     info_ids = set()

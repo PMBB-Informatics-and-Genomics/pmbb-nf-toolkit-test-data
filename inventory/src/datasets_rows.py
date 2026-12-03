@@ -362,14 +362,14 @@ d(dataset_id="REF_PRSCSX_SNPINFO_B37_B38_MAP", name="PRScsx snpinfo b37->b38 pos
 
 d(dataset_id="REF_LOKI_DB", name="Biofilter LOKI knowledge database",
   description="loki.db SQLite (genes, rsIDs, positions; build 38) used by BIOFILTER_POSITIONS when annotate=true (nearest gene / rsID)",
-  data_category="tool resource bundle", file_formats="sqlite", genome_build="GRCh38 (configurable)", ancestries="n/a",
-  current_status="exists only on LPC", current_location="LPC (path in the private site repo)",
-  strategy="toy-built-from-public", source_url="https://github.com/RitchieLab/biofilter (2.4.x loki-build.py; 4.x uses a Parquet bundle)",
-  license="MIT (code); source DB licences vary", redistributable="yes",
-  full_size_approx="tens of GB (full, mostly dbSNP); Biofilter 4 bundle 21 GB, ~2 days to build", test_size_approx="<20 MB",
+  data_category="tool resource bundle", file_formats="sqlite", genome_build="GRCh38 (ucschg 38)", ancestries="n/a",
+  current_status="exists in repo", current_location="release ref-loki-db-v1",
+  strategy="toy-built-from-public", source_url="https://github.com/RitchieLab/biofilter (2.4.3 loki-build.py) + NCBI Gene (https://ftp.ncbi.nih.gov/gene/DATA/, snapshot 2026-12-01) + dbSNP b151 chr_rpts/RsMergeArch (https://ftp.ncbi.nih.gov/snp/organisms/human_9606/)",
+  license="Biofilter code MIT (not redistributed); data NCBI public domain; UniProtKB cross-refs CC BY 4.0 (attributed)", redistributable="yes",
+  full_size_approx="tens of GB (full, mostly dbSNP); Biofilter 4 bundle 21 GB, ~2 days to build", test_size_approx="29 MB (loki_panel.db 22 MB + loki_panel_sources.tar.gz 7.5 MB + manifest)",
   storage="shared test-data repo release asset", ci_tier="extended",
-  build_recipe="loki-build.py --update entrez ucsc_ecr? (gene-only sources, skip dbsnp) then keep chr21-22 rows; or hand-make a tiny SQLite with the LOKI schema covering fixture positions",
-  feasibility="med", blocker="n", notes="Never tested anywhere today (annotate=false). Used by GWAS, SAIGE GWAS/GATE, GWAMA and Clump. The 2.4.3 container vs 4.x schema change matters. Alternative: mock BIOFILTER_POSITIONS with a stub process in CI", verified="y")
+  build_recipe="loki-build.py 2.4.3 (unmodified, --cache-only --from-archive) --update entrez dbsnp --option dbsnp merges=yes,roles=no --finalize, on NCBI Gene rows for genes overlapping R1-R7 or the chr22 backbone span and dbSNP b151 rows at panel VCF positions; timestamps fixed, VACUUM, PYTHONHASHSEED=0; byte-identical rebuild (build.sh --verify; --sources for exact rebuild from the published filtered inputs)",
+  feasibility="med", blocker="n", notes="Never tested anywhere today (annotate=false). Used by GWAS, SAIGE GWAS/GATE, GWAMA and Clump. The 2.4.3 container vs 4.x schema change matters. Alternative: mock BIOFILTER_POSITIONS with a stub process in CI. Built 2026-12-02; Biofilter 2.4.3 annotates rsID+gene for 8 key panel variants. Stock Biofilter 2.4.3 crashes with apsw>=3.54 (current pip default) on any knowledge DB: containers must pin apsw<3.45 (3.39-3.44 tested OK).", verified="y")
 
 d(dataset_id="REF_GWAS_CATALOG", name="NHGRI-EBI GWAS Catalog associations",
   description="Full associations download (Plink_Clump wgets it at run time) / trait-filtered EFO subset for replication",
