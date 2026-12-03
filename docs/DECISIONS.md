@@ -335,3 +335,24 @@ PRS-CSx (commit bdf5f30) ran with `--pop=EUR,AFR --meta=True` on chr1/19/22 and 
 ## D18 — REF_VEP_CACHE v1 contents and VEP check (2026-12-02, agent, BUILD_PLAN step 7)
 
 **Decision:** `ref-vep-cache-v1` = `ref_vep_cache_113_GRCh38_panel.tar.gz` (95.7 MB) + manifest. Contents: the 22 Ensembl bin files (transcripts + `_reg`) covering R1-R7, unchanged; `all_vars.gz` per panel chromosome restricted to R1-R7 (3,836,032 rows), re-indexed with `tabix -C -s1 -b5 -e5`; `info.txt` and `chr_synonyms.txt` unchanged. There are no bins for the chr22 backbone outside R6/R7, so those variants annotate as intergenic. Chromosome names stay bare inside the cache because that is VEP's format, an allowed exception to the `chr` rule; VEP maps the `chr`-prefixed input itself. Determinism: fixed tar mtime, owner and order, `gzip -n`; a fresh-fetch build and `--verify` matched. VEP check (`build.sh --check`, `ensemblorg/ensembl-vep:release_113.4` pinned by digest, `--offline --everything`, with the panel FASTA from `ref-grch38-fasta` when built so HGVS is on): all 95,005 panel sites of the core fixture annotated; transcripts, consequences, SIFT/PolyPhen, MANE, HGVSc/p, gnomAD AF and CLIN_SIG populated; all 9 key variants get the expected consequence on their MANE transcript. Report: `datasets/ref-vep-cache/vep_check.md`.
+
+## D19 — Instructions-only VEP plugin data: CADD, dbNSFP, SpliceAI (2026-12-02, agent, BUILD_PLAN step 10)
+
+**Decision.** REF_VEP_CADD, REF_VEP_DBNSFP and REF_VEP_SPLICEAI stay `instructions only`. Each folder has DOWNLOAD.md (at most 5 steps), PROVENANCE.md and a `build.sh <downloaded file>` that the user runs on their own copy to cut it to the region panel. Nothing is published, and the folders have no SHA256SUMS because there are no release assets. CI uses synthetic stand-ins (SYN_VEP_PLUGIN_OUTPUTS, in the VEP pipeline repo). Each PROVENANCE.md has a "Format (for the synthetic stand-in)" section with the exact header and file names the stand-in must match.
+
+**Why not redistribute.**
+- CADD v1.7: free for non-commercial use only; the files say "All rights reserved".
+- dbNSFP academic branch: CC BY-NC-ND 4.0 (no derivatives, so not even a slice), and the download needs registration.
+- SpliceAI precomputed scores: academic and not-for-profit use only, and the download needs an Illumina BaseSpace account.
+
+**Choices.**
+1. **Panel only.** Slices use regions.bed R1-R7 and not the chr22 HapMap3 backbone, because VEP annotates the panel variants. `--regions BED` overrides the panel and `--sites VCF` restricts to the positions in a VCF such as the core genotype fixture.
+2. **Chromosome names.** Output keeps the provider's names (bare `1`, `22`, …) rather than converting to `chr`. The VEP 113 tabix plugins (BaseVepTabixPlugin `_get_source_chr_name`) match either way, and users get files that look like the upstream ones. This is a deliberate exception to "chr-prefixed everywhere" for user-built, never-published files.
+3. **CADD `build.sh --remote`.** CADD needs no account, so users can slice the pinned v1.7 score-only files (`whole_genome_SNVs.tsv.gz`, `gnomad.genomes.r4.0.indel.tsv.gz` on krishna.gs.washington.edu) straight from the server with remote tabix. The result is 280 MB + 4.5 MB in about 2-3 minutes. The score-only files are enough because the plugin reads only RawScore/PHRED (the inclAnno files are not needed). Pipeline CI must not use `--remote`: it would depend on an academic server and the licence terms.
+4. **CADD content hashes are committed** in `datasets/ref-vep-cadd/CONTENT_SHA256` (sha256 of the decompressed text plus row counts, no data), so users can check their slice with `--verify`.
+5. **dbNSFP inputs.** build.sh accepts the provider zip (it streams only the chr1/2/10/19/22 members with `python -I zipfile`, without unzipping) or a VEP-ready tabix file. The output is named `dbNSFP<v>_grch38.panel.gz` because the plugin parses the version from the file name.
+
+**Checks.**
+- CADD `--remote` run twice: every output file byte-identical. A third run with `--verify` matched the committed CONTENT_SHA256.
+- dbNSFP and SpliceAI build.sh were tested on fabricated files in the provider layouts (zip with gzip members, VEP-ready tsv, SpliceAI VCF, `--sites`). Row counts matched the expected 479, and two runs were byte-identical.
+- All three build.sh pass shellcheck.

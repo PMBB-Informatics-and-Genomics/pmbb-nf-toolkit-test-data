@@ -11,6 +11,8 @@
 # Options:
 #   --sites VCF   also keep only records whose CHROM+POS is a site in VCF (e.g. the core genotype
 #                 fixture core_1kg_hg38_panel.vcf.gz); sites outside R1-R7 are ignored
+#   --regions BED use this BED (chr-prefixed, 0-based starts) instead of the region panel
+#                 datasets/_common/regions.bed, e.g. one region only
 #   --out DIR     output directory (default: out/ next to this script; replaced if it exists)
 #
 # Inputs must be bgzipped and indexed (tabix -p vcf). Output (out/): <input name>.panel.vcf.gz
@@ -35,6 +37,7 @@ while (($#)); do
     case "$1" in
         --sites) SITES="${2:?--sites needs a file}"; shift 2 ;;
         --out) OUT="${2:?--out needs a directory}"; shift 2 ;;
+        --regions) REGIONS_BED="${2:?--regions needs a file}"; shift 2 ;;
         -h|--help) usage; exit 0 ;;
         -*) die "unknown option $1 (see --help)" ;;
         *) INPUTS+=("$1"); shift ;;
@@ -94,7 +97,11 @@ done
 {
     printf 'key\tvalue\n'
     for f in "${INPUTS[@]}"; do printf 'input\t%s\n' "$(basename "$f")"; done
-    printf 'regions\tdatasets/_common/regions.bed (R1-R7)\n'
+    if [[ "${REGIONS_BED}" == "${COMMON}/regions.bed" ]]; then
+        printf 'regions\tdatasets/_common/regions.bed (R1-R7)\n'
+    else
+        printf 'regions\t%s\n' "$(basename "${REGIONS_BED}")"
+    fi
     printf 'sites\t%s\n' "$([[ -n "${SITES}" ]] && basename "${SITES}" || echo none)"
 } > "${OUT}/BUILD_INFO.tsv"
 { printf 'file\trows\tcontent_sha256\n'; sort "${TMP}/content.tsv"; } > "${OUT}/CONTENT_SHA256"

@@ -45,6 +45,8 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 - [ ] Follow-up in post-GWAS (not this repo): check that the pathway_enrichment / scDRS / reporting readers accept the `nftk_postgwas.*.genes.tsv`, `.magma.genes.out` and `.scdrs.gs` layouts from `syn-postgwas-gene-lists-v1` once the modules are written. Configs that list KEGG need another collection in CI (`ref-msigdb-v1` has no KEGG; BIOCARTA is served by synthetic `BIOCARTA_NFTK_SYNTH_*` sets).
 - [x] Build plan step 7: `ref-vep-cache` (REF_VEP_CACHE), Ensembl 113 GRCh38 indexed VEP cache cut to the 22 R1-R7 bins (COSMIC/HGMD removed), VEP 113.4 `--offline --everything` check passes on the core fixture, release `ref-vep-cache-v1` (95.7 MB) (2026-12-02; D16, D17, D18 in `docs/DECISIONS.md`).
 - [ ] Follow-up in the workbench VEP pipeline (not this repo): point the VEP cache param at `ref-vep-cache-v1` (`tar xzf ref_vep_cache_113_GRCh38_panel.tar.gz`, `--dir_cache` at the extracted root, `--cache_version 113`). The SOMATIC column is empty (COSMIC removed), and variants outside R1-R7 annotate as intergenic.
+- [x] Build plan step 10: REF_VEP_CADD, REF_VEP_DBNSFP, REF_VEP_SPLICEAI have DOWNLOAD.md + PROVENANCE.md + `build.sh` (instructions only, no release; CADD also has `build.sh --remote` and a committed `CONTENT_SHA256`) (2026-12-02; D19 in `docs/DECISIONS.md`).
+- [ ] Follow-up in the workbench VEP pipeline / geno_pheno_workbench (not this repo): build SYN_VEP_PLUGIN_OUTPUTS stand-ins for CADD (`whole_genome_SNVs.tsv.gz` + `gnomad.genomes.r4.0.indel.tsv.gz`, header `#Chrom Pos Ref Alt RawScore PHRED`), dbNSFP (file named `dbNSFP4.9a_grch38.gz`, 4.9a header with the requested columns incl. `REVEL_score`, `tabix -s1 -b2 -e2`) and SpliceAI (`spliceai_scores.raw.{snv,indel}.hg38.vcf.gz` with the SpliceAI INFO header), following the "Format (for the synthetic stand-in)" sections in `datasets/ref-vep-{cadd,dbnsfp,spliceai}/PROVENANCE.md`.
 - [x] `build-dataset` workflow: builds one dataset on a runner, checks `SHA256SUMS`, optionally publishes the release (2026-12-02).
 - [ ] Optional: a scheduled run of `build-dataset` over all datasets, so that the recipes keep working.
 - [ ] Optional: a CI job that runs `inventory/src/build.py` and the overhaul scrub check on every push.
@@ -54,6 +56,7 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 - [ ] Check every `PROVENANCE.md` and every release asset: public sources only, nothing PMBB-derived.
 - [ ] `inventory/usage.csv` names repos that are not published (`achilles-tendinopathy-post-gwas`, `predixcan-pmbbv4`). Decide whether those names can be public, or replace them with generic labels.
 - [ ] Run the overhaul scrub check over the whole repo.
+- [ ] Confirm `datasets/ref-vep-cadd/out/` (real CADD slice, gitignored) is never uploaded as a release asset or workflow artifact.
 - [ ] Review `datasets/ref-prscsx-ld-panels/PROVENANCE.md` and `datasets/core-1kg-hg38-panel-prscsx-ld/PROVENANCE.md`.
 
 ## Open decisions

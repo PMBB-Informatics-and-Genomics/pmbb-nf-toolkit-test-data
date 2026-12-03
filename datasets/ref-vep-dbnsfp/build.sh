@@ -14,6 +14,8 @@
 # Options:
 #   --sites VCF   also keep only rows whose CHROM+POS is a site in VCF (e.g. the core genotype
 #                 fixture core_1kg_hg38_panel.vcf.gz); sites outside R1-R7 are ignored
+#   --regions BED use this BED (chr-prefixed, 0-based starts) instead of the region panel
+#                 datasets/_common/regions.bed, e.g. one region only
 #   --out DIR     output directory (default: out/ next to this script; replaced if it exists)
 #
 # Output (out/): dbNSFP<version>_grch38.panel.gz + .tbi (from a zip) or <input name>.panel.gz
@@ -40,6 +42,7 @@ while (($#)); do
     case "$1" in
         --sites) SITES="${2:?--sites needs a file}"; shift 2 ;;
         --out) OUT="${2:?--out needs a directory}"; shift 2 ;;
+        --regions) REGIONS_BED="${2:?--regions needs a file}"; shift 2 ;;
         -h|--help) usage; exit 0 ;;
         -*) die "unknown option $1 (see --help)" ;;
         *) INPUTS+=("$1"); shift ;;
@@ -86,7 +89,8 @@ if [[ "${IN}" == *.zip ]]; then
         > "${TMP}/members.txt"
     : > "${TMP}/rows.tsv"
     header=""
-    for c in $(cut -f 1 "${TMP}/regions.bed" | uniq); do
+    mapfile -t chroms < <(cut -f 1 "${TMP}/regions.bed" | sort -u)
+    for c in "${chroms[@]}"; do
         m="$(grep -E "_variant\.chr${c}\.gz$" "${TMP}/members.txt" || true)"
         [[ -n "$m" && "$(wc -l <<< "$m")" -eq 1 ]] || die "expected one *_variant.chr${c}.gz in the zip, found: ${m:-none}"
         log "scanning ${m}"
@@ -132,7 +136,11 @@ log "  ${n} rows -> $(basename "${dest}")"
 {
     printf 'key\tvalue\n'
     if is_url "${IN}"; then printf 'input\t%s\n' "${IN}"; else printf 'input\t%s\n' "$(basename "${IN}")"; fi
-    printf 'regions\tdatasets/_common/regions.bed (R1-R7)\n'
+    if [[ "${REGIONS_BED}" == "${COMMON}/regions.bed" ]]; then
+        printf 'regions\tdatasets/_common/regions.bed (R1-R7)\n'
+    else
+        printf 'regions\t%s\n' "$(basename "${REGIONS_BED}")"
+    fi
     printf 'sites\t%s\n' "$([[ -n "${SITES}" ]] && basename "${SITES}" || echo none)"
 } > "${OUT}/BUILD_INFO.tsv"
 printf 'file\trows\tcontent_sha256\n%s\t%s\t%s\n' "$(basename "${dest}")" "${n}" \
