@@ -189,3 +189,40 @@ ClinVar **2026-11-22** (`vcf_GRCh38/archive_2.0/2026/clinvar_20261122.vcf.gz`: t
 - Cohort names follow the superpopulation × sex pattern of production cohort names. The `_F`/`_M` cohorts serve `sex_strat_cohort_list`.
 - **The kg_panel related list is synthetic** (2 per superpopulation, picked by seeded hash). The 2,504 phase-3 set is unrelated by design. KING (`plink2 --make-king-table`) on the panel at 0.0442 only flags cross-superpopulation pairs that share admixture, which are not relatives. Publishing those as "related" would be misleading, and the list only needs to exercise the `related_list` / `--remove` path.
 - Sample picks use `sha256("nftk-cohort-v1:<purpose>:<sample>")` ranking within each superpopulation, the same method as D1.4. Rebuilds are byte-identical, and `--verify` checks them.
+
+## D8 — Simulated sumstats: one engine, fixture LD, GWAS-SSF + legacy layout (2026-12-02, agent, BUILD_PLAN step 5)
+
+**Decision:** `CORE_SIM_SUMSTATS_CHR22` is renamed **`CORE_SIM_SUMSTATS_PANEL`** (folder `datasets/core-sim-sumstats-panel`, release `core-sim-sumstats-panel-v1`). It is built together with `SYN_GWAS_SUMSTATS_HM3` (`datasets/syn-gwas-sumstats-hm3`, release `syn-gwas-sumstats-hm3-v1`) from one seeded engine, `datasets/core-sim-sumstats-panel/scripts/simulate_sumstats.py`, using inventory recipe option B (simulate from the core fixture LD). Details are in each dataset's `PROVENANCE.md`.
+
+**Choices and why:**
+- **Option B rather than A (running Plink2 GWAS on simulated phenotypes).** Option B works for any N: N is 50k/20k/30k here, while the fixture has 100 samples per ancestry. It also gives exact known h2, rg and causal effects, and does not depend on the step-4 phenotype build running in parallel.
+- **Which LD.** R is the LD of each ancestry's 100 core-fixture samples, the same samples the pipelines use as LD reference (the superpopulation LD-ref tarball). Blocks are R1–R7 (as in `regions.bed`) plus the chr22 backbone in 1 Mb bins, with no LD between blocks. The variants for each ancestry are those with MAF ≥ 0.01 in that ancestry: EUR 78,948, AFR 109,616, EAS 69,463.
+- **z model.** z = sqrt(N)·(R∘T)s + e, with e = Xsᵀg/sqrt(n). That noise has covariance exactly R, so the null part of z is consistent with the LD reference used for clumping, SuSiE/MESuSiE and LDSC. T = exp(−(d/250 kb)²) tapers the signal term only. Without the taper, chance correlations of ±0.1–0.3 in a 100-sample LD matrix spread a planted z≈22 across a whole 2 Mb block: 3,099 rows reached genome-wide significance in EUR qt1, against 912 with the taper (355 after lowering h2). Options considered:
+  - untapered R: unrealistic spread of signal;
+  - shrunk or banded R in the noise as well: breaks consistency with the reference;
+  - LD from all 3,202 samples: no longer the fixture LD.
+- **Traits.**
+  - qt1, qt2 (quantitative) and bt1, bt2 (binary; observed scale; case fraction 0.2/0.3, prevalence 0.1/0.05).
+  - Polygenic h2 is 0.02 for the quantitative traits and 0.015 for the binary ones, calibrated in EUR. The first try used 0.05/0.03, which gave a mean χ² of about 3.2, too inflated.
+  - 1,000 polygenic causal variants. Polygenic rg is qt1–qt2 0.5, with every other pair 0. Effects correlate 0.8 across ancestries.
+  - **bt1 = 0.3 × every qt1 effect + its own effects**: a known causal effect for MR.
+  - Planted variants at famous loci with their real rsIDs:
+    - APOE rs7412 and rs429358 → qt1 (the ε2/ε4 haplotype);
+    - PCSK9 R46L → qt1 (rare, EUR only);
+    - PNPLA3 rs738409 → qt2;
+    - TCF7L2 rs7903146 → bt1 (non-coding);
+    - APOL1 G1 and the G2 6 bp deletion → bt2 (AFR-specific: absent from EUR/EAS sumstats).
+  - Realized h2, rg and cross-ancestry correlations are shipped in `truth_*.tsv`. Realized EUR rg is qt1–qt2 0.37 and qt1–bt1 0.45.
+- **Ancestries.** EUR, AFR and EAS, matching the inventory ("AFR;EUR (+EAS)") and the PRScsx/GWAMA test sets. AMR and SAS are left out because no consumer needs them; the engine can add them.
+- **Columns.** The core files follow the toolkit I/O standard v0 (GWAS-SSF names). Its `chromosome` column is **without** a `chr` prefix, as the standard requires, which is an explicit exception to the repo's chr-prefix convention. `variant_id` is the chr-prefixed fixture ID `chrN:POS:REF:ALT`, so it joins to the fixture `.bim`/`.pvar`. `rsid` holds HapMap3 rsIDs plus the curated planted ones, and `NA` otherwise.
+- **SYN_GWAS_SUMSTATS_HM3** keeps the legacy layout and file names (`{COHORT}.{bin,quant}_PHENO{1,2}.sumstats.sim.txt.gz`; columns RSID … N_CONTROLS) as a drop-in for the GWAMA_META and PRScsx test configs. Changes from the old files:
+  - HapMap3 SNPs of the panel (chr1, 2, 10, 19, 22) instead of 1,000 random SNPs per chromosome on chr21/22;
+  - `#CHROM` is chr-prefixed (both pipelines strip it);
+  - binary files carry both BETA and OR.
+  - AFR/EAS/EUR are exactly the core files restricted to HapMap3 SNPs. POP1/2/3 are extra independent cohorts with EUR/AFR/EAS LD, so a GWAMA meta-analysis of POP1–3 has known truth.
+  - This merges the dataset into the core simulation, as its inventory row suggested.
+- **No real GWAS Catalog / Open Targets study.** The plan made it optional. A known causal effect and planted variants serve MR and fine-mapping tests better than real data with unknown truth, and catalog lookups use `REF_GWAS_CATALOG` (step 6). One can be added in a `-v2` if a pipeline needs it.
+- **Inputs.** The core fixture `bed/bim/fam` is checked against the committed `core-1kg-hg38-panel-geno/SHA256SUMS`. build.sh uses the local build if present, else `gh release download`, else rebuilds the fixture. rsIDs come from HapMap 3.3 hg38 (Broad bundle, remote tabix over R1–R5 + chr22).
+- **Determinism.** Seeds are `sha256("nftk-sumstats-v1:<label>")`, one per random stream, so each cohort's noise is independent of which other cohorts are built. BLAS runs single-threaded and floats are written with 4–6 significant digits. Rebuilds are byte-identical (`--verify`).
+
+**Result:** core: 12 files, 21.0 MB. HM3: 24 files, 28.4 MB (EUR 44,515 / AFR 49,574 / EAS 40,410 HapMap3 SNPs). The inventory estimates were 1–5 MB and < 5 MB. The difference is accepted because both are far below runner limits and the plan's ≤ 500 MB per-asset budget, and CI can download single files with `gh release download -p`.

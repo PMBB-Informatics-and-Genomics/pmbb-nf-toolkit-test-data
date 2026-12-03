@@ -7,12 +7,12 @@ Plink_2.0_GWAS,geno_pheno_workbench,set_up_cohort,cohort_sets,SYN_COHORT_TABLES,
 Plink_2.0_GWAS,geno_pheno_workbench,set_up_cohort,related_list,SYN_COHORT_TABLES,optional,test input,related_samplelist.txt (13 IDs); used only by the bfile test
 Plink_2.0_GWAS,geno_pheno_workbench,standardize_phenos,sex_specific_pheno_file,REF_SEX_SPECIFIC_CODE_LISTS,optional-edge-case,reference,Untested. Derive the list from the phenotyping community/sex_specific YAMLs
 Plink_2.0_GWAS,geno_pheno_workbench,BIOFILTER_POSITIONS,biofilter_loki,REF_LOKI_DB,optional-edge-case,reference,Only when annotate=true; untested in committed tests
-GWAMA_META,geno_pheno_workbench,munge_sumstats_file/call_gwama,{cohort}/Sumstats/{cohort}.{pheno}{suffix},SYN_GWAS_SUMSTATS_HM3,required,test input,"3 pops x 4 phenos, chr21/22, HapMap3 b38 positions, simulated stats"
+GWAMA_META,geno_pheno_workbench,munge_sumstats_file/call_gwama,{cohort}/Sumstats/{cohort}.{pheno}{suffix},SYN_GWAS_SUMSTATS_HM3,required,test input,"POP1-3 x 4 phenos (bin/quant_PHENO1/2), panel HapMap3 SNPs on chr1,2,10,19,22, simulated from core fixture LD with known truth"
 GWAMA_META,geno_pheno_workbench,BIOFILTER_POSITIONS,biofilter_loki,REF_LOKI_DB,optional-edge-case,reference,test_config_gwama_with_annot currently needs LPC loki.db
 ExWAS_Meta_Analysis,geno_pheno_workbench,munge_*/do_*_tests,"{c}/Sumstats/{c}.{p}{regions,singles}_sumstats_suffix",SYN_EXWAS_SUMSTATS,required,test input,"Simulated, 50 genes per chr21/22"
 ExWAS_Meta_Analysis,geno_pheno_workbench,do_regions_tests,gene_location_file,REF_ENSEMBL_GENE_COORDS,required,reference,Test uses 100-gene subset test_data_gene_loc.txt from Ensembl 111
 ExWAS_Meta_Analysis,geno_pheno_workbench,MERGE_GROUP_FILES,group_file_prefixes,SYN_SAIGE_GROUP_FILES,optional-edge-case,test input,Untested; no config sets it
-PRScsx,geno_pheno_workbench,make_pgs_input_and_bim/prscsx,input_descriptor_table_filename (sumstats),SYN_GWAS_SUMSTATS_HM3,required,test input,AFR/EAS/EUR x 4 phenos
+PRScsx,geno_pheno_workbench,make_pgs_input_and_bim/prscsx,input_descriptor_table_filename (sumstats),SYN_GWAS_SUMSTATS_HM3,required,test input,"AFR/EAS/EUR x 4 phenos; panel chromosomes 1,2,10,19,22"
 PRScsx,geno_pheno_workbench,prscsx,ld_directory (ld_panel_type=1kg),REF_PRSCSX_LD_PANELS,required,reference,Currently 669 MB of real chr21-22 hdf5 committed without LFS; shrink to chr22
 PRScsx,geno_pheno_workbench,prscsx,ld_directory (ld_panel_type=ukbb),REF_PRSCSX_LD_PANELS,optional-edge-case,reference,UKBB panel variant; untested
 PRScsx,geno_pheno_workbench,make_pgs_input_and_bim/cat_pgs_outputs,"/app/snpinfo_mult_{1kg,ukbb}_hm3_map_b37_b38",REF_PRSCSX_SNPINFO_B37_B38_MAP,required,reference,Baked into container; committed in PRScsx/docker/
@@ -89,7 +89,7 @@ PrediXcan,predixcan-pmbbv4,PREDICT,vcf_prefix (real coords),CORE_1KG_HG38_PANEL_
 PrediXcan,predixcan-pmbbv4,all,"tissues, chromosome_chunk_list",SYN_PREDIXCAN_FIXTURE,required,test input,"tissue_list.txt, chunk_list.txt"
 PrediXcan,predixcan-pmbbv4,STATUS/audit,expected_split_genes.csv,SYN_PREDIXCAN_FIXTURE,required,expected output,Hand-specified truth
 post-GWAS: sumstats_munging,achilles-tendinopathy-post-gwas,run_munge.py,manifest.csv file,SYN_GWAMA_META_OUTPUT,required,test input,Prod = AoU+PMBB+UKBB GWAMA meta (PMBB-derived). Make by running GWAMA_META on SYN_GWAS_SUMSTATS_HM3
-post-GWAS: locus_definition,achilles-tendinopathy-post-gwas,run_clump.py,manifest file (munged sumstats),CORE_SIM_SUMSTATS_CHR22,required,test input,"Standard schema CHR,POS,SNP,A1,A2,BETA,SE,P,EAF; planted signals"
+post-GWAS: locus_definition,achilles-tendinopathy-post-gwas,run_clump.py,manifest file (munged sumstats),CORE_SIM_SUMSTATS_PANEL,required,test input,"Standard schema CHR,POS,SNP,A1,A2,BETA,SE,P,EAF; planted signals"
 post-GWAS: locus_definition,achilles-tendinopathy-post-gwas,run_clump.py,ld_reference.1kg_dir + ref_suffix,REF_1KG_HG38_PLINK,required,reference,Per-ancestry {anc}.chr{N}.snp.biallelic.dedup; CI uses CORE_1KG_HG38_PANEL_GENO
 post-GWAS: locus_definition,achilles-tendinopathy-post-gwas,run_clump.py,ld_reference.1kg_dir (CI),CORE_1KG_HG38_PANEL_GENO,required,test input,
 post-GWAS: locus_definition,achilles-tendinopathy-post-gwas,run_clump.py,annotation.cytoband_file,REF_UCSC_CYTOBAND_HG38,required,reference,
@@ -97,30 +97,30 @@ post-GWAS: locus_definition,achilles-tendinopathy-post-gwas,run_clump.py,annotat
 post-GWAS: locus_definition,achilles-tendinopathy-post-gwas,replication (planned),gwas_catalog_efo_terms,REF_GWAS_CATALOG,optional-edge-case,reference,Not implemented
 post-GWAS: ldsc_family,achilles-tendinopathy-post-gwas,run_ldscore.py,ld_reference.1kg_dir,CORE_1KG_HG38_PANEL_GENO,required,test input,Builds its own LD scores
 post-GWAS: ldsc_family,achilles-tendinopathy-post-gwas,run_ldscore.py,hapmap3_bed,REF_HAPMAP3_B38,required,reference,
-post-GWAS: ldsc_family,achilles-tendinopathy-post-gwas,run_h2/rg,sumstats_manifest,CORE_SIM_SUMSTATS_CHR22,required,test input,"Needs n_cases; h2 on one chr is noisy, so assert on shape/ranges only"
+post-GWAS: ldsc_family,achilles-tendinopathy-post-gwas,run_h2/rg,sumstats_manifest,CORE_SIM_SUMSTATS_PANEL,required,test input,"Needs n_cases; h2 on one chr is noisy, so assert on shape/ranges only"
 post-GWAS: ldsc_family,achilles-tendinopathy-post-gwas,run_partitioned_heritability.py,partitioned_annotation_category_file,REF_ENSEMBL_REGULATORY_BUILD,optional,reference,Placeholder path today
-post-GWAS: ldsc_family,achilles-tendinopathy-post-gwas,run_phewas_genetic_corr.py,phewas_manifest,CORE_SIM_SUMSTATS_CHR22,optional,test input,Placeholder row; several simulated traits with known rg
+post-GWAS: ldsc_family,achilles-tendinopathy-post-gwas,run_phewas_genetic_corr.py,phewas_manifest,CORE_SIM_SUMSTATS_PANEL,optional,test input,Placeholder row; several simulated traits with known rg
 post-GWAS: ldsc_family,achilles-tendinopathy-post-gwas,run_ldscore.py (cM window),genetic map (future),REF_GENETIC_MAP_B38,optional-edge-case,reference,Not used; bims have CM=0
 post-GWAS: genetic_correlation_popcorn,achilles-tendinopathy-post-gwas,scaffold,Popcorn cross-ancestry scores,REF_POPCORN_SCORES,required,reference,Compute from CORE_1KG_HG38_PANEL_GENO EUR+AFR
-post-GWAS: genetic_correlation_popcorn,achilles-tendinopathy-post-gwas,scaffold,per-ancestry sumstats,CORE_SIM_SUMSTATS_CHR22,required,test input,EUR+AFR with known cross-ancestry rg
+post-GWAS: genetic_correlation_popcorn,achilles-tendinopathy-post-gwas,scaffold,per-ancestry sumstats,CORE_SIM_SUMSTATS_PANEL,required,test input,EUR+AFR with known cross-ancestry rg
 post-GWAS: gene_enrichment_magma,achilles-tendinopathy-post-gwas,scaffold,NCBI38 gene loc,REF_NCBI_GENE_LOC,required,reference,
 post-GWAS: gene_enrichment_magma,achilles-tendinopathy-post-gwas,scaffold,MAGMA LD reference,CORE_1KG_HG38_PANEL_GENO,required,test input,In place of g1000_eur; must match build of gene loc
 post-GWAS: gene_enrichment_magma,achilles-tendinopathy-post-gwas,scaffold,gene_set_collections,REF_MSIGDB,required,reference,
-post-GWAS: gene_enrichment_magma,achilles-tendinopathy-post-gwas,scaffold,sumstats,CORE_SIM_SUMSTATS_CHR22,required,test input,
+post-GWAS: gene_enrichment_magma,achilles-tendinopathy-post-gwas,scaffold,sumstats,CORE_SIM_SUMSTATS_PANEL,required,test input,
 post-GWAS: twas_swas_predixcan,achilles-tendinopathy-post-gwas,scaffold,PredictDB eQTL/sQTL weights + covariance,REF_GTEX_PREDICTDB_MODELS,required,reference,MASHR + covariances for 3 tissues; subset to chr22
-post-GWAS: twas_swas_predixcan,achilles-tendinopathy-post-gwas,scaffold,sumstats,CORE_SIM_SUMSTATS_CHR22,required,test input,SNP IDs must harmonize to PredictDB varID
+post-GWAS: twas_swas_predixcan,achilles-tendinopathy-post-gwas,scaffold,sumstats,CORE_SIM_SUMSTATS_PANEL,required,test input,SNP IDs must harmonize to PredictDB varID
 post-GWAS: smr_family,achilles-tendinopathy-post-gwas,scaffold,QTL BESD (pqtl_source/mqtl_source),REF_SMR_BESD,required,reference,"Fenland pQTL, McRae/Hatton mQTL; or toy BESD built with smr --make-besd"
 post-GWAS: smr_family,achilles-tendinopathy-post-gwas,scaffold,LD reference bfile,CORE_1KG_HG38_PANEL_GENO,required,test input,
-post-GWAS: smr_family,achilles-tendinopathy-post-gwas,scaffold,sumstats (.ma format),CORE_SIM_SUMSTATS_CHR22,required,test input,
+post-GWAS: smr_family,achilles-tendinopathy-post-gwas,scaffold,sumstats (.ma format),CORE_SIM_SUMSTATS_PANEL,required,test input,
 post-GWAS: mendelian_randomization,achilles-tendinopathy-post-gwas,scaffold,exposure/outcome GWAS,REF_MR_EXPOSURE_GWAS,required,reference,None chosen yet; simulated with known causal effect is best for CI
 post-GWAS: mendelian_randomization,achilles-tendinopathy-post-gwas,scaffold,IV filter + LD matrix,REF_HAPMAP3_B38,optional,reference,
 post-GWAS: mendelian_randomization,achilles-tendinopathy-post-gwas,scaffold,LD correlation matrix,CORE_1KG_HG38_PANEL_GENO,required,test input,
-post-GWAS: mendelian_randomization,achilles-tendinopathy-post-gwas,scaffold,nominated_traits_path,CORE_SIM_SUMSTATS_CHR22,required,test input,Output of ldsc_family rg
-post-GWAS: finemapping_mesusie,achilles-tendinopathy-post-gwas,scaffold,locus_table_path,CORE_SIM_SUMSTATS_CHR22,required,test input,From locus_definition output; note path mismatch (loci.tsv vs all.loci.csv)
+post-GWAS: mendelian_randomization,achilles-tendinopathy-post-gwas,scaffold,nominated_traits_path,CORE_SIM_SUMSTATS_PANEL,required,test input,Output of ldsc_family rg
+post-GWAS: finemapping_mesusie,achilles-tendinopathy-post-gwas,scaffold,locus_table_path,CORE_SIM_SUMSTATS_PANEL,required,test input,From locus_definition output; note path mismatch (loci.tsv vs all.loci.csv)
 post-GWAS: finemapping_mesusie,achilles-tendinopathy-post-gwas,scaffold,ancestry LD matrices,CORE_1KG_HG38_PANEL_GENO,required,test input,Never in-sample biobank LD in CI
 post-GWAS: pathway_enrichment,achilles-tendinopathy-post-gwas,scaffold,MSigDB sets,REF_MSIGDB,required,reference,"BIOCARTA, GO:BP, REACTOME, C3 TFT, C3 MIR"
 post-GWAS: pathway_enrichment,achilles-tendinopathy-post-gwas,scaffold,genes.tsv from magma/twas/smr,SYN_POSTGWAS_GENE_LISTS,required,test input,Tiny gene lists with planted overlaps
 post-GWAS: single_cell_scdrs,achilles-tendinopathy-post-gwas,scaffold,atlas h5ad,REF_SCRNA_ATLAS,required,reference,atlas: null; scDRS toy data for CI
 post-GWAS: single_cell_scdrs,achilles-tendinopathy-post-gwas,scaffold,MAGMA gene set,SYN_POSTGWAS_GENE_LISTS,required,test input,
 post-GWAS: reporting,achilles-tendinopathy-post-gwas,scaffold,upstream outputs,SYN_POSTGWAS_GENE_LISTS,required,test input,Consumes upstream outputs only
-post-GWAS: reporting,achilles-tendinopathy-post-gwas,scaffold,upstream outputs,CORE_SIM_SUMSTATS_CHR22,required,test input,
+post-GWAS: reporting,achilles-tendinopathy-post-gwas,scaffold,upstream outputs,CORE_SIM_SUMSTATS_PANEL,required,test input,
