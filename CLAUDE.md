@@ -1,7 +1,7 @@
 ## Project Context
 Public test datasets for the PMBB nf-toolkit Nextflow pipelines (overhaul plan P22 / §7a, in the private `pmbb-nf-toolkit-site` repo). Every pipeline must run its main path end to end on a GitHub-hosted runner using public data. This repo holds the datasets that are too large for a pipeline repo (> 50 MB) or are shared by 2+ pipeline repos. The git tree holds only recipes and provenance. The data files are published as **release assets**.
 
-The repo is private for now and goes public in Phase 2, before pipeline CI fetches from it. Treat everything committed, including git history and release assets, as public.
+The repo is public (since 2026-12-03). Everything committed, including git history and release assets, is public. Rulesets block deleting, force-pushing or moving `main` and any tag.
 
 ## Rules
 - **Decide, record, continue.** Building datasets is meant to run with as little human input as possible. Make choices yourself using the criteria in `docs/BUILD_PLAN.md`, record each in `docs/DECISIONS.md`, and keep going. Stop and ask only for the stop conditions listed in `BUILD_PLAN.md` (making the repo public, anything PMBB-derived, spending money, editing a published release, changes in other repos).
