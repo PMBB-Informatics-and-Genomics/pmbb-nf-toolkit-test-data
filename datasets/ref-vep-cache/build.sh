@@ -43,6 +43,8 @@ SOURCES_TSV="${HERE}/sources.tsv"
 VEP_IMAGE="ensemblorg/ensembl-vep:release_113.4@sha256:d46fbc66e5ee1c90184d0ea7c692c76984bd9a0c7607ae83d5f3cbdfcc95767a"
 CORE_VCF="${HERE}/../core-1kg-hg38-panel-geno/out/core_1kg_hg38_panel.vcf.gz"
 CORE_TAG="core-1kg-hg38-panel-geno-v1"
+FASTA_DIR="${HERE}/../ref-grch38-fasta/out"
+FASTA="ref_grch38_panel.fa.gz"
 # all_vars rows dropped from the slice (DECISIONS: third-party IDs we don't redistribute)
 DROP_ALLELE_STRINGS="COSMIC_MUTATION|HGMD_MUTATION"
 # fixed mtime for every tar member (the Ensembl 113 cache build date)
@@ -178,8 +180,8 @@ build() {
 
 # ---- check: VEP 113 offline on the panel VCF ---------------------------------------------------
 check() {
-    local w; w="$(mktemp -d)"
-    trap 'rm -rf "${w}"' RETURN
+    CHECK_TMP="$(mktemp -d)"; trap 'rm -rf "${CHECK_TMP}"' EXIT
+    local w="${CHECK_TMP}"
     [[ -s "${HERE}/out/${P}.tar.gz" ]] || { log "build first"; exit 1; }
     command -v docker >/dev/null || { log "--check needs docker"; exit 1; }
     local vcf="${CORE_VCF}"
@@ -189,19 +191,29 @@ check() {
             --pattern 'core_1kg_hg38_panel.vcf.gz*' --dir "${w}"
         vcf="${w}/core_1kg_hg38_panel.vcf.gz"
     fi
-    mkdir -p "${w}/cache" "${w}/io"
+    mkdir -p "${w}/cache" "${w}/io" "${w}/fasta"
     tar -xzf "${HERE}/out/${P}.tar.gz" -C "${w}/cache"
     # sites only, regions R1-R7 (the backbone outside R6/R7 has no cache bins)
     awk -F'\t' '{print $1"\t"$2+1"\t"$3}' "${REGIONS_BED}" > "${w}/regions.txt"
     bcftools view --no-version -G -R "${w}/regions.txt" "${vcf}" -Ov -o "${w}/io/panel_sites.vcf"
+    # panel FASTA (REF_GRCH38_FASTA) if built locally: turns on HGVSc/HGVSp. Optional.
+    local fasta_label="-" fasta_args=()
+    if [[ -s "${FASTA_DIR}/${FASTA}" ]]; then
+        mkdir -p "${w}/fasta"
+        cp "${FASTA_DIR}/${FASTA}" "${FASTA_DIR}/${FASTA}.fai" "${FASTA_DIR}/${FASTA}.gzi" "${w}/fasta/"
+        fasta_label="${FASTA} (ref-grch38-fasta)"
+        fasta_args=(--fasta "/fasta/${FASTA}")
+    else
+        log "no local ${FASTA}; running without --fasta (HGVS off)"
+    fi
     chmod -R a+rwX "${w}"
     docker run --rm --network none -u "$(id -u):$(id -g)" \
-        -v "${w}/cache:/cache:ro" -v "${w}/io:/io" "${VEP_IMAGE}" \
+        -v "${w}/cache:/cache:ro" -v "${w}/io:/io" -v "${w}/fasta:/fasta:ro" "${VEP_IMAGE}" \
         vep --offline --cache --dir_cache /cache --species homo_sapiens --assembly GRCh38 \
-            --cache_version 113 --everything --fork 4 --no_stats \
+            --cache_version 113 --everything --fork 4 --no_stats "${fasta_args[@]}" \
             -i /io/panel_sites.vcf --tab -o /io/vep.tsv
     python3 -I "${HERE}/scripts/vep_check.py" "${w}/io/vep.tsv" "${w}/io/panel_sites.vcf" "${VEP_IMAGE}" \
-        > "${HERE}/vep_check.md"
+        "${fasta_label}" > "${HERE}/vep_check.md"
     log "VEP check passed; report in vep_check.md"
 }
 

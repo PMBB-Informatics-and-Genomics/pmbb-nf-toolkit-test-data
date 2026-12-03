@@ -1,12 +1,13 @@
 """Check VEP --tab output made with the panel cache and print a markdown report.
 
-Usage: python3 -I vep_check.py <vep.tsv> <input sites .vcf> <vep image>
+Usage: python3 -I vep_check.py <vep.tsv> <input sites .vcf> <vep image> <fasta label or "-">
+With "-" (VEP run without --fasta, so --hgvs is off) HGVSc/HGVSp are reported, not required.
 Exits non-zero if a check fails (the report is still printed, with the failures listed).
 """
 import collections
 import sys
 
-vep_tsv, vcf, image = sys.argv[1:4]
+vep_tsv, vcf, image, fasta = sys.argv[1:5]
 
 # input variants
 inputs = []
@@ -51,7 +52,7 @@ filled = {}
 for col in must_have:
     n = sum(1 for r in rows if r.get(col, "-") not in ("-", ""))
     filled[col] = n
-    if col in ("MOTIF_NAME", "SOMATIC"):
+    if col in ("MOTIF_NAME", "SOMATIC") or (fasta == "-" and col in ("HGVSc", "HGVSp")):
         continue  # reported, not required
     check(col in header and n > 0, f"column {col} empty or missing")
 
@@ -97,8 +98,10 @@ print()
 print("Written by `build.sh --check` (scripts/vep_check.py). Do not edit by hand.")
 print()
 print(f"- Image: `{image}`")
+fasta_opt = "" if fasta == "-" else " --fasta <fasta>"
 print("- Command: `vep --offline --cache --dir_cache <cache> --species homo_sapiens --assembly GRCh38 "
-      "--cache_version 113 --everything --fork 4 --no_stats --tab` (no FASTA)")
+      f"--cache_version 113 --everything --fork 4 --no_stats --tab{fasta_opt}`")
+print(f"- FASTA: {'none (HGVS off; HGVSc/HGVSp not required)' if fasta == '-' else '`' + fasta + '`'}")
 print("- Input: sites of `core_1kg_hg38_panel.vcf.gz` (release `core-1kg-hg38-panel-geno-v1`) "
       "inside regions R1-R7")
 print(f"- Variants in: {len(inputs):,}; variants out: {len(ids_out):,}; output rows: {len(rows):,}; "

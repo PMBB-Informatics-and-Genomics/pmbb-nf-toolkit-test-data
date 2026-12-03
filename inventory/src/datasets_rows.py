@@ -191,12 +191,12 @@ d(dataset_id="REF_GRCH38_FASTA", name="GRCh38 reference FASTA",
 d(dataset_id="REF_VEP_CACHE", name="Ensembl VEP offline cache (homo_sapiens, indexed, GRCh38)",
   description="Transcript/regulatory/variant cache for --everything (SIFT, PolyPhen, MANE, existing variants, gnomAD/1KG AF). Version must match the container (currently release 113)",
   data_category="variant annotation DB/cache", file_formats="VEP cache dir (homo_sapiens/113_GRCh38/<chr>/)", genome_build="GRCh38", ancestries="n/a",
-  current_status="exists only on LPC", current_location="LPC (path in the private site repo)",
+  current_status="exists in repo", current_location="release ref-vep-cache-v1",
   strategy="public subset", source_url="https://ftp.ensembl.org/pub/release-113/variation/indexed_vep_cache/ (current is 116: homo_sapiens_vep_116_GRCh38.tar.gz)",
-  license="Ensembl: no restrictions", redistributable="yes", full_size_approx="26 GB tar.gz (exceeds standard runner disk with extraction)", test_size_approx="chr22 ~300-600 MB; region-trimmed or no _var files <50 MB",
+  license="Ensembl: no restrictions (disclaimer page, checked 2026-12-02); COSMIC and HGMD-PUBLIC records removed (no-redistribution licences); remaining third-party content public domain/CC0/open", redistributable="yes", full_size_approx="26 GB tar.gz (exceeds standard runner disk with extraction)", test_size_approx="96 MB (tar.gz 95.7 MB + manifest 4 KB; 32 files, region panel R1-R7 bins only)",
   storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="Stream: curl ... | tar xz --wildcards '*/22/*' '*/info.txt' '*/chr_synonyms.txt'; then keep only the 1 Mb bins that overlap the fixture window. Run the VEP test to confirm. Re-cut on each VEP bump",
-  feasibility="med", blocker="n", notes="Hardest data item, but feasible. nf-core vep_cache_113 is a 32 KB stub (good only for load tests); ensembl-vep t/testdata cache is release 84 (too old). Do it once on a large runner or locally and publish the slice", verified="y")
+  build_recipe="datasets/ref-vep-cache/build.sh: fetch info.txt, chr_synonyms.txt and the 22 panel 1 Mb bins from the nf-core annotation-cache mirror (MD5-pinned in sources.tsv; --from-ensembl streams the Ensembl tarball instead), remote-tabix all_vars.gz to R1-R7, drop COSMIC/HGMD rows, deterministic tar.gz. build.sh --check runs VEP 113.4 --offline --everything on the core fixture. Re-cut on each VEP bump",
+  feasibility="med", blocker="n", notes="Hardest data item, but feasible. nf-core vep_cache_113 is a 32 KB stub (good only for load tests); ensembl-vep t/testdata cache is release 84 (too old). Do it once on a large runner or locally and publish the slice. v1 built 2026-12-02: VEP 113.4 offline check passes (95,005 variants, transcripts, consequences, SIFT/PolyPhen, MANE, HGVS with REF_GRCH38_FASTA, gnomAD AF, CLIN_SIG populated; SOMATIC empty by design). Variants outside R1-R7 (including the chr22 backbone) annotate as intergenic.", verified="y")
 
 d(dataset_id="REF_VEP_ALPHAMISSENSE", name="AlphaMissense hg38 scores",
   description="AlphaMissense_hg38.tsv.gz (+tbi) for the VEP AlphaMissense plugin",
