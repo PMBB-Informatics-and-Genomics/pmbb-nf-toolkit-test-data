@@ -17,15 +17,17 @@ This is the inventory of every test input and external reference dataset that ou
 
 ## Scope
 
-| Source repo | Pipelines |
-|---|---|
-| `geno_pheno_workbench` (released) | Plink_2.0_GWAS, GWAMA_META, ExWAS_Meta_Analysis, PRScsx, Plink2_Score, Plink_Clump, VEP |
-| `pmbb-nf-toolkit-saige-family-dev` (supersedes workbench SAIGE_FAMILY) | SAIGE GWAS, GATE, ExWAS, Gene-Burden PheWAS, Single-Variant PheWAS, Exposure PheWAS, PheWAS Meta |
-| `pmbb-nf-toolkit-phenotyping-dev` | Phenotyping |
-| `predixcan-pmbbv4` (supersedes MetaXcan) | PrediXcan |
-| `achilles-tendinopathy-post-gwas` (supersedes SMR, MAGMA, LDSC_FAMILY) | 12 modules, listed as `post-GWAS: <module>`. **Only sumstats_munging, locus_definition and ldsc_family have code.** The other 9 are scaffolds, so their rows come from the READMEs. |
+`repo` in `usage.csv` is the public pipeline repo each pipeline lives in or will become (`pmbb-nf-toolkit-<x>`, overhaul plan P1). Rows were collected from the current development code of each pipeline.
 
-Out of scope: Biofilter_Wrapper as its own pipeline (it appears here only as `REF_LOKI_DB`), GRS, PRS_Ensemble, Evaluate_PGS, Plink 1.9, VEP_to_Group_Files, and the other workbench directories.
+| Repo (`pmbb-nf-toolkit-…`) | Pipelines |
+|---|---|
+| `plink-2.0-gwas`, `gwama-meta-analysis`, `exwas-meta-analysis`, `prs-csx`, `plink2-score`, `plink-clump`, `vep` | Plink_2.0_GWAS, GWAMA_META, ExWAS_Meta_Analysis, PRScsx, Plink2_Score, Plink_Clump, VEP |
+| `saige-family` | SAIGE GWAS, GATE, ExWAS, Gene-Burden PheWAS, Single-Variant PheWAS, Exposure PheWAS, PheWAS Meta |
+| `phenotyping` | Phenotyping |
+| `predixcan` (supersedes MetaXcan) | PrediXcan |
+| one repo per post-GWAS module: `sumstats-munging`, `locus-definition`, `ldsc`, `finemapping`, `gene-enrichment`, `pathway-enrichment`, `single-cell-enrichment`, `genetic-correlation`, `mendelian-randomization`, `smr`, `twas`, `post-gwas-report` (supersede SMR, MAGMA, LDSC_FAMILY) | the module of the same name. **Only sumstats_munging, locus_definition and ldsc have code so far.** The other 9 are scaffolds, so their rows come from the READMEs. |
+
+Out of scope: Biofilter_Wrapper as its own pipeline (it appears here only as `REF_LOKI_DB`), GRS, PRS_Ensemble, Evaluate_PGS, Plink 1.9, VEP_to_Group_Files, and the other legacy pipelines.
 
 ## Column dictionary
 

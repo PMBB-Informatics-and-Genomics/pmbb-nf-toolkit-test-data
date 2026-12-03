@@ -6,7 +6,7 @@ Every toolkit pipeline must have a public test dataset that runs its main path e
 
 ## Inventory
 
-[`inventory/`](inventory/README.md) lists every test input and reference dataset the pipelines need: 51 datasets and 125 pipeline usages, each with its source, licence, size, build recipe and where its CI version should live. It is the backlog for this repo. Rows with `storage = shared test-data repo release asset` are built here. Rows with `storage = instructions only` get a folder here with `DOWNLOAD.md` and `PROVENANCE.md` but no data (see "Data we can't redistribute"). The rest live in the pipeline repos.
+[`inventory/`](inventory/README.md) lists every test input and reference dataset the pipelines need: 52 datasets and 125 pipeline usages across 28 pipelines, each with its source, licence, size, build recipe and where its CI version should live. Pipelines are named by the public repo they live in or will become (`pmbb-nf-toolkit-<x>`); each post-GWAS module (LDSC, locus definition, gene enrichment, …) is its own pipeline. It is the backlog for this repo. Rows with `storage = shared test-data repo release asset` are built here. Rows with `storage = instructions only` get a folder here with `DOWNLOAD.md` and `PROVENANCE.md` but no data (see "Data we can't redistribute"). The rest live in the pipeline repos.
 
 ## What belongs here
 

@@ -1,6 +1,6 @@
 # Provenance: `syn-saige-group-files` (SYN_SAIGE_GROUP_FILES)
 
-SAIGE gene-based group files for the region panel genes. The variant IDs match the core genotype fixture (`core-1kg-hg38-panel-geno-v1`), and the regions are Ensembl 113 gene IDs. Replaces the toy `GENE1 var rs1 …` files in `pmbb-nf-toolkit-saige-family-dev/test_data`, for SAIGE ExWAS, SAIGE Gene-Burden PheWAS and ExWAS_Meta_Analysis. BUILD_PLAN step 6.
+SAIGE gene-based group files for the region panel genes. The variant IDs match the core genotype fixture (`core-1kg-hg38-panel-geno-v1`), and the regions are Ensembl 113 gene IDs. Replaces the toy `GENE1 var rs1 …` files in the SAIGE family pipeline's `test_data`, for SAIGE ExWAS, SAIGE Gene-Burden PheWAS and ExWAS_Meta_Analysis. BUILD_PLAN step 6.
 
 Release: `syn-saige-group-files-v1`. Rebuild: `conda run --no-capture-output -n nftk-test-data datasets/syn-saige-group-files/build.sh` (about 1 min once cached; about 330 MB of Ensembl downloads the first time). `--verify` rebuilds into a temp dir and diffs against `SHA256SUMS`. Built 2026-12-02.
 

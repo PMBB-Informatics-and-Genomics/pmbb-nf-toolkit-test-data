@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SYN_GWAS_SUMSTATS_HM3: simulated sumstats on the HapMap3 SNPs of the region panel, in the legacy
-# geno_pheno_workbench layout read by GWAMA_META and PRScsx test configs
+# legacy layout read by GWAMA_META and PRScsx test configs
 # ({COHORT}.{bin,quant}_PHENO{1,2}.sumstats.sim.txt.gz). BUILD_PLAN step 5.
 #
 # Same simulation engine, seed and true effects as CORE_SIM_SUMSTATS_PANEL

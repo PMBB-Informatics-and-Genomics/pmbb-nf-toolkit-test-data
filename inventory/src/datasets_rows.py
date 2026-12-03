@@ -84,7 +84,7 @@ d(dataset_id="SYN_SAIGE_EXTDATA_PHENO", name="SAIGE extdata phenotypes (+surviva
 d(dataset_id="SYN_SAIGE_SPARSE_GRM", name="SAIGE extdata sparse GRM (existing)",
   description="sparseGRM_relatednessCutoff_0.125_2000_randomMarkersUsed.sparseGRM.mtx + sampleIDs",
   data_category="genotypes", file_formats="mtx; txt", genome_build="n/a", ancestries="n/a",
-  current_status="exists in repo", current_location="saige-family-dev test_data", strategy="public full",
+  current_status="exists in repo", current_location="pmbb-nf-toolkit-saige-family test_data", strategy="public full",
   source_url="https://github.com/saigegit/SAIGE/tree/main/extdata", license="GPL-3.0", redistributable="yes",
   full_size_approx="<5 MB", test_size_approx="<5 MB", storage="in pipeline repo", ci_tier="core", build_recipe="Keep",
   feasibility="high", blocker="n", notes="", verified="y")
@@ -100,7 +100,7 @@ d(dataset_id="SYN_COHORT_TABLES", name="Cohort membership / related / sample lis
 d(dataset_id="SYN_SAIGE_GROUP_FILES", name="SAIGE group files for the core genotypes",
   description="SAIGE group files syn_saige_group.chr{1,2,10,19,22}.txt over 147 R1-R7 protein-coding genes (Ensembl 113 ENSG region names), variant IDs chrN:pos:ref:alt matching core-1kg-hg38-panel-geno-v1, anno pLoF/missense/synonymous from bcftools csq on Ensembl_canonical transcripts; plus genes.tsv, variants.tsv, gene_list.txt",
   data_category="variant annotation DB/cache", file_formats="txt; tsv", genome_build="GRCh38 (chr-prefixed, Ensembl 113)", ancestries="n/a",
-  current_status="exists in repo", current_location="release syn-saige-group-files-v1 (old toy GENE1 files remain in saige-family-dev test_data until the pipeline switches)",
+  current_status="exists in repo", current_location="release syn-saige-group-files-v1 (old toy GENE1 files remain in pmbb-nf-toolkit-saige-family test_data until the pipeline switches)",
   strategy="synthetic", source_url="Ensembl 113 GFF3 + DNA FASTA chr1/2/10/19/22 (sha256-pinned) + core pvar", license="ours (derived from Ensembl, no restrictions)", redistributable="yes",
   full_size_approx="<100 KB", test_size_approx="165 KB", storage="shared test-data repo release asset", ci_tier="core",
   build_recipe="datasets/syn-saige-group-files/build.sh: bcftools csq -l on Ensembl 113 GFF3, canonical transcripts, most severe class per gene; byte-identical rebuild (--verify)",
@@ -117,7 +117,7 @@ d(dataset_id="SYN_VEP_GROUP_FILES_CHR22", name="Realistic group files from the V
 d(dataset_id="SYN_GENE_LOC_TOY", name="Toy gene location / gene list files (existing)",
   description="test_data_gene_loc*.txt (GENE1 chr1 1-90 ...), gene_list.txt; ExWAS meta 100-gene Ensembl subset",
   data_category="gene/transcript annotation", file_formats="txt", genome_build="none / GRCh38 (ExWAS subset)", ancestries="n/a",
-  current_status="exists in repo", current_location="saige-family-dev test_data; ExWAS_Meta_Analysis/test_data", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
+  current_status="exists in repo", current_location="pmbb-nf-toolkit-saige-family test_data; ExWAS_Meta_Analysis/test_data", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
   full_size_approx="<50 KB", test_size_approx="<50 KB", storage="in pipeline repo", ci_tier="core", build_recipe="Keep", feasibility="high", blocker="n", notes="", verified="n/a")
 
 d(dataset_id="SYN_PGS_WEIGHTS", name="PGS weight files (existing toy + proposed chr22)",
@@ -130,14 +130,14 @@ d(dataset_id="SYN_PGS_WEIGHTS", name="PGS weight files (existing toy + proposed 
 d(dataset_id="SYN_PHEWAS_META_FIXTURE", name="SAIGE PheWAS-meta synthetic fixture (existing)",
   description="Synthetic biobank YAMLs, exposure_encoding.tsv, *.variant_phewas.saige.gz, expected_meta.tsv",
   data_category="GWAS/ExWAS sumstats", file_formats="yaml; tsv; gz", genome_build="n/a", ancestries="n/a",
-  current_status="exists in repo", current_location="saige-family-dev test_data/PheWAS_META (make_fixture.py, seed 20261110)", strategy="synthetic",
+  current_status="exists in repo", current_location="pmbb-nf-toolkit-saige-family test_data/PheWAS_META (make_fixture.py, seed 20261110)", strategy="synthetic",
   source_url="(generated)", license="ours", redistributable="yes", full_size_approx="276 KB", test_size_approx="276 KB", storage="in pipeline repo", ci_tier="core",
   build_recipe="Keep; add to the weekly CI matrix (missing today)", feasibility="high", blocker="n", notes="", verified="n/a")
 
 d(dataset_id="SYN_EHR_PHENOTYPING", name="Synthetic EHR tables for phenotyping (existing)",
   description="P001-P020 covariates, ICD9+ICD10 conditions, lipid labs, BMI vitals, sample list, test YAML configs, frozen expected filter outputs, long-format input",
   data_category="EHR/OMOP tables", file_formats="tsv; yaml", genome_build="n/a", ancestries="n/a",
-  current_status="exists in repo", current_location="phenotyping-dev test_data/PMBB (synthetic despite the name), test_data/input_long_format.tsv",
+  current_status="exists in repo", current_location="pmbb-nf-toolkit-phenotyping test_data/PMBB (synthetic despite the name), test_data/input_long_format.tsv",
   strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes", full_size_approx="~70 KB", test_size_approx="~70 KB",
   storage="in pipeline repo", ci_tier="core",
   build_recipe="Keep. Rename folder to synthetic/. Add an extended set (e.g. 1-5k people) made with Synthea (OMOP export) for scale and OMOP-shaped inputs; delete the empty get_pmbb_test_data.sh",
@@ -146,7 +146,7 @@ d(dataset_id="SYN_EHR_PHENOTYPING", name="Synthetic EHR tables for phenotyping (
 d(dataset_id="SYN_PREDIXCAN_FIXTURE", name="PrediXcan synthetic VCF chunks + model DBs (existing)",
   description="4 DS-format VCF chunks (8 samples, chr21/22), en_Tissue_A/B.db (weights+extra), tissue/chunk lists, expected_split_genes.csv. Covers split genes, missing SNPs and allele flips",
   data_category="QTL/model weights", file_formats="vcf.gz; sqlite .db; txt; csv", genome_build="GRCh38 (synthetic positions)", ancestries="n/a",
-  current_status="exists in repo", current_location="predixcan-pmbbv4 test_data (make_test_data.py, seed 20261110)", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
+  current_status="exists in repo", current_location="pmbb-nf-toolkit-predixcan test_data (make_test_data.py, seed 20261110)", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
   full_size_approx="~72 KB", test_size_approx="~72 KB", storage="in pipeline repo", ci_tier="core",
   build_recipe="Keep. CI needs MetaXcan cloned at the pinned commit. Also reuse the DB generator for S-PrediXcan tests in post-GWAS",
   feasibility="high", blocker="n", notes="tests/test_pxcommon.py parses the real run config (PMBB path strings); make it skip when the file is absent", verified="n/a")
@@ -284,7 +284,7 @@ d(dataset_id="REF_HAPMAP3_B38", name="HapMap3 SNP set (b38 BED and LDSC w_hm3 sn
   license="HapMap: public, no restrictions (Broad GATK resource bundle, open bucket). Zenodo LDSC list (CC BY 4.0) not used", redistributable="yes", full_size_approx="~12-30 MB", test_size_approx="5.8 MB (57,340 SNPs: R1-R7 + all chr22; .bed, .range.txt, .snplist, .variant_ids.txt)",
   storage="shared test-data repo release asset", ci_tier="core",
   build_recipe="Broad HapMap 3.3 hg38 VCF, PASS biallelic SNPs (same filter as backbone, no MAF filter) inside R1-R7 or on chr22; first rsID of merged IDs; write BED (POS-1,POS,rsID,REF,ALT), PLINK range file (POS,POS,rsID), LDSC-style snplist (SNP A1=ALT A2=REF), chr:pos:ref:alt ID list. datasets/ref-hapmap3-b38/build.sh",
-  feasibility="high", blocker="n", notes="Decision D10. chr22 rows == datasets/_common/backbone_chr22_hm3.bed. 53,173 SNPs match core-1kg-hg38-panel-geno IDs. ldsc_family passes hapmap3_bed to plink2 --extract range (1-based): use ref_hapmap3_b38_panel.range.txt, or .bed with --extract bed0. Follow-up in achilles-tendinopathy-post-gwas: fix the stale hapmap3_bed path in ldsc_family config.yaml/test_config.py. hm3_no_MHC = snplist (no chr6 in panel).", verified="y")
+  feasibility="high", blocker="n", notes="Decision D10. chr22 rows == datasets/_common/backbone_chr22_hm3.bed. 53,173 SNPs match core-1kg-hg38-panel-geno IDs. the ldsc pipeline passes hapmap3_bed to plink2 --extract range (1-based): use ref_hapmap3_b38_panel.range.txt, or .bed with --extract bed0. Follow-up in pmbb-nf-toolkit-ldsc: fix the stale hapmap3_bed path in config.yaml/test_config.py. hm3_no_MHC = snplist (no chr6 in panel).", verified="y")
 
 d(dataset_id="REF_ENSEMBL_GENE_COORDS", name="Ensembl GRCh38 gene coordinates (BioMart export / GTF)",
   description="gene_id, chromosome, start, end, gene_symbol table. SAIGE/ExWAS use release 111 (homo_sapiens_111_b38.txt); post-GWAS and the PMBB bundle use release 113 (ENSG_locations_symbols, with a renamed-header copy)",
@@ -467,7 +467,7 @@ d(dataset_id="REF_SEX_SPECIFIC_CODE_LISTS", name="Sex-specific phecode/ICD lists
 d(dataset_id="REF_BRAVA_ICD10_DEFINITIONS", name="BraVa / advanced coded phenotype definitions",
   description="~220 ICD-10 phenotype definitions (community/advanced_coded.yaml) and BraVa include/exclude lists (brava-phenotypes.tsv)",
   data_category="EHR/OMOP tables", file_formats="yaml; tsv", genome_build="n/a", ancestries="n/a",
-  current_status="exists in repo", current_location="phenotyping-dev community/advanced_coded.yaml; biobanks/PMBB/brava-phenotypes.tsv (excluded from publish)",
+  current_status="exists in repo", current_location="pmbb-nf-toolkit-phenotyping community/advanced_coded.yaml; biobanks/PMBB/brava-phenotypes.tsv (excluded from publish)",
   strategy="public full", source_url="Backman et al. 2021 doi:10.1038/s41586-021-04103-z", license="published definitions (code lists)", redistributable="yes",
   full_size_approx="<100 KB", test_size_approx="<100 KB", storage="in pipeline repo", ci_tier="core",
   build_recipe="Keep; move brava-phenotypes.tsv out of biobanks/PMBB into community/ if it has no PMBB-specific content", feasibility="high", blocker="n", notes="", verified="n")
@@ -475,6 +475,6 @@ d(dataset_id="REF_BRAVA_ICD10_DEFINITIONS", name="BraVa / advanced coded phenoty
 d(dataset_id="REF_EVENT_MASK_ICD10", name="Obstetric event-mask ICD-10 lists",
   description="ICD-10 code lists with trimester windows for EVENT_MASK",
   data_category="EHR/OMOP tables", file_formats="yaml", genome_build="n/a", ancestries="n/a",
-  current_status="exists in repo", current_location="phenotyping-dev community/event_mask.yaml; biobanks/PMBB/event_mask.yaml",
+  current_status="exists in repo", current_location="pmbb-nf-toolkit-phenotyping community/event_mask.yaml; biobanks/PMBB/event_mask.yaml",
   strategy="public full", source_url="(curated in-house from ICD-10-CM)", license="ours; ICD-10-CM public domain", redistributable="yes",
   full_size_approx="<50 KB", test_size_approx="<50 KB", storage="in pipeline repo", ci_tier="core", build_recipe="Keep", feasibility="high", blocker="n", notes="", verified="n/a")

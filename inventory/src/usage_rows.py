@@ -1,9 +1,32 @@
 # pipeline | repo | module | param_or_path | dataset_id | requirement | role | notes
-WB = "geno_pheno_workbench"
-SF = "pmbb-nf-toolkit-saige-family-dev"
-PH = "pmbb-nf-toolkit-phenotyping-dev"
-PX = "predixcan-pmbbv4"
-PG = "achilles-tendinopathy-post-gwas"
+# repo = the public pipeline repo the pipeline lives in, or will become (overhaul plan P1: pmbb-nf-toolkit-<x>).
+# WB/PG are resolved per pipeline/module by REPO below; post-GWAS modules each become their own pipeline.
+WB = "@pipeline"
+SF = "pmbb-nf-toolkit-saige-family"
+PH = "pmbb-nf-toolkit-phenotyping"
+PX = "pmbb-nf-toolkit-predixcan"
+PG = "@pipeline"
+REPO = {
+    "Plink_2.0_GWAS": "pmbb-nf-toolkit-plink-2.0-gwas",
+    "GWAMA_META": "pmbb-nf-toolkit-gwama-meta-analysis",
+    "ExWAS_Meta_Analysis": "pmbb-nf-toolkit-exwas-meta-analysis",
+    "PRScsx": "pmbb-nf-toolkit-prs-csx",
+    "Plink2_Score": "pmbb-nf-toolkit-plink2-score",
+    "Plink_Clump": "pmbb-nf-toolkit-plink-clump",
+    "VEP": "pmbb-nf-toolkit-vep",
+    "sumstats_munging": "pmbb-nf-toolkit-sumstats-munging",
+    "locus_definition": "pmbb-nf-toolkit-locus-definition",
+    "ldsc": "pmbb-nf-toolkit-ldsc",
+    "finemapping": "pmbb-nf-toolkit-finemapping",
+    "gene_enrichment": "pmbb-nf-toolkit-gene-enrichment",
+    "pathway_enrichment": "pmbb-nf-toolkit-pathway-enrichment",
+    "single_cell_enrichment": "pmbb-nf-toolkit-single-cell-enrichment",
+    "genetic_correlation": "pmbb-nf-toolkit-genetic-correlation",
+    "mendelian_randomization": "pmbb-nf-toolkit-mendelian-randomization",
+    "smr": "pmbb-nf-toolkit-smr",
+    "twas": "pmbb-nf-toolkit-twas",
+    "post_gwas_report": "pmbb-nf-toolkit-post-gwas-report",
+}
 
 R = "required"; O = "optional"; E = "optional-edge-case"
 TI = "test input"; RF = "reference"; EO = "expected output"
@@ -109,40 +132,41 @@ rows = [
 ("PrediXcan", PX, "all", "tissues, chromosome_chunk_list", "SYN_PREDIXCAN_FIXTURE", R, TI, "tissue_list.txt, chunk_list.txt"),
 ("PrediXcan", PX, "STATUS/audit", "expected_split_genes.csv", "SYN_PREDIXCAN_FIXTURE", R, EO, "Hand-specified truth"),
 # ---------------- post-GWAS
-("post-GWAS: sumstats_munging", PG, "run_munge.py", "manifest.csv file", "SYN_GWAMA_META_OUTPUT", R, TI, "Prod = AoU+PMBB+UKBB GWAMA meta (PMBB-derived). Make by running GWAMA_META on SYN_GWAS_SUMSTATS_HM3"),
-("post-GWAS: locus_definition", PG, "run_clump.py", "manifest file (munged sumstats)", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Standard schema CHR,POS,SNP,A1,A2,BETA,SE,P,EAF; planted signals"),
-("post-GWAS: locus_definition", PG, "run_clump.py", "ld_reference.1kg_dir + ref_suffix", "REF_1KG_HG38_PLINK", R, RF, "Per-ancestry {anc}.chr{N}.snp.biallelic.dedup; CI uses CORE_1KG_HG38_PANEL_GENO"),
-("post-GWAS: locus_definition", PG, "run_clump.py", "ld_reference.1kg_dir (CI)", "CORE_1KG_HG38_PANEL_GENO", R, TI, ""),
-("post-GWAS: locus_definition", PG, "run_clump.py", "annotation.cytoband_file", "REF_UCSC_CYTOBAND_HG38", R, RF, ""),
-("post-GWAS: locus_definition", PG, "run_clump.py", "annotation.gene_coords_file", "REF_ENSEMBL_GENE_COORDS", R, RF, "Ensembl 113 export with renamed header"),
-("post-GWAS: locus_definition", PG, "replication (planned)", "gwas_catalog_efo_terms", "REF_GWAS_CATALOG", E, RF, "Not implemented"),
-("post-GWAS: ldsc_family", PG, "run_ldscore.py", "ld_reference.1kg_dir", "CORE_1KG_HG38_PANEL_GENO", R, TI, "Builds its own LD scores"),
-("post-GWAS: ldsc_family", PG, "run_ldscore.py", "hapmap3_bed", "REF_HAPMAP3_B38", R, RF, ""),
-("post-GWAS: ldsc_family", PG, "run_h2/rg", "sumstats_manifest", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Needs n_cases; h2 on one chr is noisy, so assert on shape/ranges only"),
-("post-GWAS: ldsc_family", PG, "run_partitioned_heritability.py", "partitioned_annotation_category_file", "REF_ENSEMBL_REGULATORY_BUILD", O, RF, "Placeholder path today"),
-("post-GWAS: ldsc_family", PG, "run_phewas_genetic_corr.py", "phewas_manifest", "CORE_SIM_SUMSTATS_PANEL", O, TI, "Placeholder row; several simulated traits with known rg"),
-("post-GWAS: ldsc_family", PG, "run_ldscore.py (cM window)", "genetic map (future)", "REF_GENETIC_MAP_B38", E, RF, "Not used; bims have CM=0"),
-("post-GWAS: genetic_correlation_popcorn", PG, "scaffold", "Popcorn cross-ancestry scores", "REF_POPCORN_SCORES", R, RF, "Compute from CORE_1KG_HG38_PANEL_GENO EUR+AFR"),
-("post-GWAS: genetic_correlation_popcorn", PG, "scaffold", "per-ancestry sumstats", "CORE_SIM_SUMSTATS_PANEL", R, TI, "EUR+AFR with known cross-ancestry rg"),
-("post-GWAS: gene_enrichment_magma", PG, "scaffold", "NCBI38 gene loc", "REF_NCBI_GENE_LOC", R, RF, ""),
-("post-GWAS: gene_enrichment_magma", PG, "scaffold", "MAGMA LD reference", "CORE_1KG_HG38_PANEL_GENO", R, TI, "In place of g1000_eur; must match build of gene loc"),
-("post-GWAS: gene_enrichment_magma", PG, "scaffold", "gene_set_collections", "REF_MSIGDB", R, RF, ""),
-("post-GWAS: gene_enrichment_magma", PG, "scaffold", "sumstats", "CORE_SIM_SUMSTATS_PANEL", R, TI, ""),
-("post-GWAS: twas_swas_predixcan", PG, "scaffold", "PredictDB eQTL/sQTL weights + covariance", "REF_GTEX_PREDICTDB_MODELS", R, RF, "MASHR + covariances for 3 tissues; subset to chr22"),
-("post-GWAS: twas_swas_predixcan", PG, "scaffold", "sumstats", "CORE_SIM_SUMSTATS_PANEL", R, TI, "SNP IDs must harmonize to PredictDB varID"),
-("post-GWAS: smr_family", PG, "scaffold", "QTL BESD (pqtl_source/mqtl_source)", "REF_SMR_BESD", R, RF, "Fenland pQTL, McRae/Hatton mQTL; or toy BESD built with smr --make-besd"),
-("post-GWAS: smr_family", PG, "scaffold", "LD reference bfile", "CORE_1KG_HG38_PANEL_GENO", R, TI, ""),
-("post-GWAS: smr_family", PG, "scaffold", "sumstats (.ma format)", "CORE_SIM_SUMSTATS_PANEL", R, TI, ""),
-("post-GWAS: mendelian_randomization", PG, "scaffold", "exposure/outcome GWAS", "REF_MR_EXPOSURE_GWAS", R, RF, "None chosen yet; simulated with known causal effect is best for CI"),
-("post-GWAS: mendelian_randomization", PG, "scaffold", "IV filter + LD matrix", "REF_HAPMAP3_B38", O, RF, ""),
-("post-GWAS: mendelian_randomization", PG, "scaffold", "LD correlation matrix", "CORE_1KG_HG38_PANEL_GENO", R, TI, ""),
-("post-GWAS: mendelian_randomization", PG, "scaffold", "nominated_traits_path", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Output of ldsc_family rg"),
-("post-GWAS: finemapping_mesusie", PG, "scaffold", "locus_table_path", "CORE_SIM_SUMSTATS_PANEL", R, TI, "From locus_definition output; note path mismatch (loci.tsv vs all.loci.csv)"),
-("post-GWAS: finemapping_mesusie", PG, "scaffold", "ancestry LD matrices", "CORE_1KG_HG38_PANEL_GENO", R, TI, "Never in-sample biobank LD in CI"),
-("post-GWAS: pathway_enrichment", PG, "scaffold", "MSigDB sets", "REF_MSIGDB", R, RF, "BIOCARTA, GO:BP, REACTOME, C3 TFT, C3 MIR"),
-("post-GWAS: pathway_enrichment", PG, "scaffold", "genes.tsv from magma/twas/smr", "SYN_POSTGWAS_GENE_LISTS", R, TI, "Tiny gene lists with planted overlaps"),
-("post-GWAS: single_cell_scdrs", PG, "scaffold", "atlas h5ad", "REF_SCRNA_ATLAS", R, RF, "atlas: null; scDRS toy data for CI"),
-("post-GWAS: single_cell_scdrs", PG, "scaffold", "MAGMA gene set", "SYN_POSTGWAS_GENE_LISTS", R, TI, ""),
-("post-GWAS: reporting", PG, "scaffold", "upstream outputs", "SYN_POSTGWAS_GENE_LISTS", R, TI, "Consumes upstream outputs only"),
-("post-GWAS: reporting", PG, "scaffold", "upstream outputs", "CORE_SIM_SUMSTATS_PANEL", R, TI, ""),
+("sumstats_munging", PG, "run_munge.py", "manifest.csv file", "SYN_GWAMA_META_OUTPUT", R, TI, "Prod = AoU+PMBB+UKBB GWAMA meta (PMBB-derived). Make by running GWAMA_META on SYN_GWAS_SUMSTATS_HM3"),
+("locus_definition", PG, "run_clump.py", "manifest file (munged sumstats)", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Standard schema CHR,POS,SNP,A1,A2,BETA,SE,P,EAF; planted signals"),
+("locus_definition", PG, "run_clump.py", "ld_reference.1kg_dir + ref_suffix", "REF_1KG_HG38_PLINK", R, RF, "Per-ancestry {anc}.chr{N}.snp.biallelic.dedup; CI uses CORE_1KG_HG38_PANEL_GENO"),
+("locus_definition", PG, "run_clump.py", "ld_reference.1kg_dir (CI)", "CORE_1KG_HG38_PANEL_GENO", R, TI, ""),
+("locus_definition", PG, "run_clump.py", "annotation.cytoband_file", "REF_UCSC_CYTOBAND_HG38", R, RF, ""),
+("locus_definition", PG, "run_clump.py", "annotation.gene_coords_file", "REF_ENSEMBL_GENE_COORDS", R, RF, "Ensembl 113 export with renamed header"),
+("locus_definition", PG, "replication (planned)", "gwas_catalog_efo_terms", "REF_GWAS_CATALOG", E, RF, "Not implemented"),
+("ldsc", PG, "run_ldscore.py", "ld_reference.1kg_dir", "CORE_1KG_HG38_PANEL_GENO", R, TI, "Builds its own LD scores"),
+("ldsc", PG, "run_ldscore.py", "hapmap3_bed", "REF_HAPMAP3_B38", R, RF, ""),
+("ldsc", PG, "run_h2/rg", "sumstats_manifest", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Needs n_cases; h2 on one chr is noisy, so assert on shape/ranges only"),
+("ldsc", PG, "run_partitioned_heritability.py", "partitioned_annotation_category_file", "REF_ENSEMBL_REGULATORY_BUILD", O, RF, "Placeholder path today"),
+("ldsc", PG, "run_phewas_genetic_corr.py", "phewas_manifest", "CORE_SIM_SUMSTATS_PANEL", O, TI, "Placeholder row; several simulated traits with known rg"),
+("ldsc", PG, "run_ldscore.py (cM window)", "genetic map (future)", "REF_GENETIC_MAP_B38", E, RF, "Not used; bims have CM=0"),
+("genetic_correlation", PG, "scaffold", "Popcorn cross-ancestry scores", "REF_POPCORN_SCORES", R, RF, "Compute from CORE_1KG_HG38_PANEL_GENO EUR+AFR"),
+("genetic_correlation", PG, "scaffold", "per-ancestry sumstats", "CORE_SIM_SUMSTATS_PANEL", R, TI, "EUR+AFR with known cross-ancestry rg"),
+("gene_enrichment", PG, "scaffold", "NCBI38 gene loc", "REF_NCBI_GENE_LOC", R, RF, ""),
+("gene_enrichment", PG, "scaffold", "MAGMA LD reference", "CORE_1KG_HG38_PANEL_GENO", R, TI, "In place of g1000_eur; must match build of gene loc"),
+("gene_enrichment", PG, "scaffold", "gene_set_collections", "REF_MSIGDB", R, RF, ""),
+("gene_enrichment", PG, "scaffold", "sumstats", "CORE_SIM_SUMSTATS_PANEL", R, TI, ""),
+("twas", PG, "scaffold", "PredictDB eQTL/sQTL weights + covariance", "REF_GTEX_PREDICTDB_MODELS", R, RF, "MASHR + covariances for 3 tissues; subset to chr22"),
+("twas", PG, "scaffold", "sumstats", "CORE_SIM_SUMSTATS_PANEL", R, TI, "SNP IDs must harmonize to PredictDB varID"),
+("smr", PG, "scaffold", "QTL BESD (pqtl_source/mqtl_source)", "REF_SMR_BESD", R, RF, "Fenland pQTL, McRae/Hatton mQTL; or toy BESD built with smr --make-besd"),
+("smr", PG, "scaffold", "LD reference bfile", "CORE_1KG_HG38_PANEL_GENO", R, TI, ""),
+("smr", PG, "scaffold", "sumstats (.ma format)", "CORE_SIM_SUMSTATS_PANEL", R, TI, ""),
+("mendelian_randomization", PG, "scaffold", "exposure/outcome GWAS", "REF_MR_EXPOSURE_GWAS", R, RF, "None chosen yet; simulated with known causal effect is best for CI"),
+("mendelian_randomization", PG, "scaffold", "IV filter + LD matrix", "REF_HAPMAP3_B38", O, RF, ""),
+("mendelian_randomization", PG, "scaffold", "LD correlation matrix", "CORE_1KG_HG38_PANEL_GENO", R, TI, ""),
+("mendelian_randomization", PG, "scaffold", "nominated_traits_path", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Output of ldsc_family rg"),
+("finemapping", PG, "scaffold", "locus_table_path", "CORE_SIM_SUMSTATS_PANEL", R, TI, "From locus_definition output; note path mismatch (loci.tsv vs all.loci.csv)"),
+("finemapping", PG, "scaffold", "ancestry LD matrices", "CORE_1KG_HG38_PANEL_GENO", R, TI, "Never in-sample biobank LD in CI"),
+("pathway_enrichment", PG, "scaffold", "MSigDB sets", "REF_MSIGDB", R, RF, "BIOCARTA, GO:BP, REACTOME, C3 TFT, C3 MIR"),
+("pathway_enrichment", PG, "scaffold", "genes.tsv from magma/twas/smr", "SYN_POSTGWAS_GENE_LISTS", R, TI, "Tiny gene lists with planted overlaps"),
+("single_cell_enrichment", PG, "scaffold", "atlas h5ad", "REF_SCRNA_ATLAS", R, RF, "atlas: null; scDRS toy data for CI"),
+("single_cell_enrichment", PG, "scaffold", "MAGMA gene set", "SYN_POSTGWAS_GENE_LISTS", R, TI, ""),
+("post_gwas_report", PG, "scaffold", "upstream outputs", "SYN_POSTGWAS_GENE_LISTS", R, TI, "Consumes upstream outputs only"),
+("post_gwas_report", PG, "scaffold", "upstream outputs", "CORE_SIM_SUMSTATS_PANEL", R, TI, ""),
 ]
+rows = [(p, REPO[p] if repo == "@pipeline" else repo, *rest) for p, repo, *rest in rows]

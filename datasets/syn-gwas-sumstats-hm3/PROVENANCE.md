@@ -1,6 +1,6 @@
 # Provenance: `syn-gwas-sumstats-hm3` (SYN_GWAS_SUMSTATS_HM3)
 
-Simulated GWAS summary statistics on the **HapMap3 SNPs of the region panel** (R1–R7 + chr22 backbone), GRCh38, in the **legacy geno_pheno_workbench layout** that the GWAMA_META and PRScsx test configs read: `{COHORT}.{bin,quant}_PHENO{1,2}.sumstats.sim.txt.gz` for cohorts AFR, EAS, EUR (PRScsx) and POP1, POP2, POP3 (GWAMA). It replaces the old `Test_Data/simulate_gwas_sumstats.py` output (random statistics on 1,000 random HapMap3 SNPs on each of chr21/22, read from a cluster path). BUILD_PLAN step 5; decision entry "Simulated sumstats" in `docs/DECISIONS.md`.
+Simulated GWAS summary statistics on the **HapMap3 SNPs of the region panel** (R1–R7 + chr22 backbone), GRCh38, in the **legacy layout** that the GWAMA_META and PRScsx test configs read: `{COHORT}.{bin,quant}_PHENO{1,2}.sumstats.sim.txt.gz` for cohorts AFR, EAS, EUR (PRScsx) and POP1, POP2, POP3 (GWAMA). It replaces the old `Test_Data/simulate_gwas_sumstats.py` output (random statistics on 1,000 random HapMap3 SNPs on each of chr21/22, read from a cluster path). BUILD_PLAN step 5; decision entry "Simulated sumstats" in `docs/DECISIONS.md`.
 
 Release: `syn-gwas-sumstats-hm3-v1`. Rebuild: `conda activate nftk-test-data && datasets/syn-gwas-sumstats-hm3/build.sh` (about 15 s with inputs cached); `build.sh --verify` diffs a fresh build against `SHA256SUMS`.
 
