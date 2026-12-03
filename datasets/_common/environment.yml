@@ -18,3 +18,5 @@ dependencies:
   - hdf5=1.14.6
   - ucsc-bigwigtobedgraph=482   # GERP bigWig region reads (ref-vep-loftee)
   - ucsc-bedgraphtobigwig=482
+  - pyreadr=0.5.9   # PheWAS R package .RData/.rda (ref-sex-specific-code-lists, ref-phecode-definitions)
+  - pyyaml=6.0.3    # phenotyping sex_specific YAMLs (ref-sex-specific-code-lists)

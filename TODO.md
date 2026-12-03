@@ -49,6 +49,21 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 - [ ] Follow-up in the workbench VEP pipeline / geno_pheno_workbench (not this repo): build SYN_VEP_PLUGIN_OUTPUTS stand-ins for CADD (`whole_genome_SNVs.tsv.gz` + `gnomad.genomes.r4.0.indel.tsv.gz`, header `#Chrom Pos Ref Alt RawScore PHRED`), dbNSFP (file named `dbNSFP4.9a_grch38.gz`, 4.9a header with the requested columns incl. `REVEL_score`, `tabix -s1 -b2 -e2`) and SpliceAI (`spliceai_scores.raw.{snv,indel}.hg38.vcf.gz` with the SpliceAI INFO header), following the "Format (for the synthetic stand-in)" sections in `datasets/ref-vep-{cadd,dbnsfp,spliceai}/PROVENANCE.md`.
 - [x] Build plan step 9 (part): `ref-vep-loftee` (REF_VEP_LOFTEE), Ensembl 113 GERP bigWig + EPO ancestral FASTA on R1-R7, `loftee.sql` with real Ensembl 113 exons and synthetic PhyloCSF scores, LOFTEE grch38 a46b502 plugin tarball, release `ref-vep-loftee-v1` (75 MB); VEP 113 + LOFTEE check passes (`datasets/ref-vep-loftee/vep_check.md`) (2026-12-02; D20 in `docs/DECISIONS.md`).
 - [ ] Follow-up in the workbench VEP pipeline (not this repo): the VEP container used with LOFTEE must include samtools, otherwise LOFTEE's ancestral-allele check is silently skipped. The `ref-vep-loftee-v1` GERP bigWig uses bare contig names (works with the Ensembl cache; a chr-named GTF/cache would get no GERP values).
+- [x] Build plan step 11 (2026-12-02; D21, D22, D23 in `docs/DECISIONS.md`):
+  - `syn-saige-extdata-geno` (SYN_SAIGE_EXTDATA_GENO), release `syn-saige-extdata-geno-v1`.
+  - `syn-saige-extdata-pheno` (SYN_SAIGE_EXTDATA_PHENO), release `syn-saige-extdata-pheno-v1`.
+  - `ref-sex-specific-code-lists` (REF_SEX_SPECIFIC_CODE_LISTS), release `ref-sex-specific-code-lists-v1`.
+  - `ref-phecode-definitions` (REF_PHECODE_DEFINITIONS): instructions only (DOWNLOAD.md + build.sh); stand-in in syn-saige-extdata-pheno.
+- [ ] Follow-up in SAIGE family (not this repo):
+  - Point the test configs at the `syn-saige-extdata-geno-v1` / `-pheno-v1` assets and delete the per-test copies in `test_data/` (about 275 MB).
+  - The GWAS plink2 test should switch to the published `genotype_100markers_2chr.chr{1,2}.pgen/psam`.
+  - `svp_plink1_grm` uses a truncated `nfam_…_poly_22chr.bed` (8.4 MB). Use the full bed (link `poly.bed`/`.fam` as `_22chr`).
+  - The SGATE folders' `genotype_100markers.bim` is really a `.bed` copy. These files are unused; delete them.
+  - Optional edge-case test: `sex_specific_pheno_file` = `sex_specific_phecodeX.pheno_list.txt` from `ref-sex-specific-code-lists-v1`.
+- [ ] Follow-up in Plink_2.0_GWAS, Plink2_Score and Plink_Clump (not this repo):
+  - Replace the per-test `genotype_100markers_2chr.chr{1,2}.*` copies with `syn-saige-extdata-geno-v1` assets.
+  - Plink_2.0_GWAS `data_csv` = `pheno_1000samples.txt_withdosages_withBothTraitTypes.complete.csv` from `syn-saige-extdata-pheno-v1`.
+- [ ] Follow-up in phenotyping (not this repo): optionally note in the README that `ref-sex-specific-code-lists-v1` publishes the `community/sex_specific` YAMLs plus expanded lists. When a YAML changes, publish `-v2`.
 - [x] `build-dataset` workflow: builds one dataset on a runner, checks `SHA256SUMS`, optionally publishes the release (2026-12-02).
 - [ ] Optional: a scheduled run of `build-dataset` over all datasets, so that the recipes keep working.
 - [ ] Optional: a CI job that runs `inventory/src/build.py` and the overhaul scrub check on every push.
@@ -68,5 +83,5 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 - [x] PRS-CSx LD panels: redistribution terms are unstated, so `instructions only` with our own 1000G-built CI stand-in (D11, 2026-12-02). Optional: ask the PRS-CS(x) authors whether the 1KG panels may be redistributed; if yes, a GRCh37 slice could become a new release.
 - [x] MSigDB: CC BY 4.0 collections redistributed with a NOTICE.txt; KEGG (legacy + MEDICUS) and BioCarta excluded, synthetic `BIOCARTA_NFTK_SYNTH_*` sets stand in for BioCarta (D13, 2026-12-02).
 - [ ] PGS Catalog score licences: pick a score with a permissive licence.
-- [ ] Phecode definitions (PhecodeX has no licence): keep toy CSVs until it is clarified.
+- [x] Phecode definitions (PhecodeX has no licence): decided `instructions only` (D23); the toy CSVs are published in `syn-saige-extdata-pheno-v1`. Optional: ask the PhecodeX authors for a licence; a GPL-3 phecode 1.2 release from the PheWAS R package is possible if extended tests need real labels.
 - [ ] Optional: LOFTEE GRCh38 `loftee.sql` (PhyloCSF) has no stated licence, so `ref-vep-loftee-v1` ships a synthetic stand-in. If the LOFTEE author confirms a licence that allows it, `ref-vep-loftee-v2` could ship the real slice (`build.sh --real-phylocsf` already produces it).

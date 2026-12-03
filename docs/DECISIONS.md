@@ -381,3 +381,40 @@ PRS-CSx (commit bdf5f30) ran with `--pop=EUR,AFR --meta=True` on chr1/19/22 and 
 - **VEP 113:** `check_vep.sh` runs ensembl-vep release_113.4 (pinned by digest) offline with the `ref-vep-cache` panel cache and `ref-grch38-fasta`, on 1,634 core-fixture variants near CDS. Results: 62 LoF rows (HC 51, LC 11); GERP_DIST non-zero 41/46; ANN_ORF and PhyloCSF flags present; ancestral allele found 12,701/12,933, plus one ANC_ALLELE filter. All checks PASS.
 - **samtools in the VEP container:** the official VEP image has **no samtools**, so LOFTEE's ancestral check is silently skipped there. The check mounts one in. Pipelines using LOFTEE need samtools in their VEP container.
 - **Determinism:** three builds were byte-identical (`--verify` passes).
+
+## D21 — SAIGE extdata fixtures: one copy of each file from pinned public commits (2026-12-02, agent, BUILD_PLAN step 11)
+**Decision:** SYN_SAIGE_EXTDATA_GENO and SYN_SAIGE_EXTDATA_PHENO are published as two releases, `syn-saige-extdata-geno-v1` (53 files, 41 MB) and `syn-saige-extdata-pheno-v1` (13 files, 0.6 MB).
+- **Sources:** SAIGE `extdata/input` at commit `99f9346` (v1.5.3, GPL-3.0) wherever a file exists there. Otherwise the public `pmbb-nf-toolkit-saige-family` `test_data/` at `b4d4891`, or `pmbb-nf-toolkit-plink-2.0-gwas` at `3fb77ea` for one CSV. Never the LPC and never the private dev repos.
+- **Deduplication:** files are matched by git blob hash, so about 303 files (≈275 MB) plus the workbench copies come down to 1 copy each. Each file is listed in `manifest.tsv` with its sha256, and the build fails on any mismatch.
+- **Upstream names kept**, so existing prefixes such as `…_2chr.chr` still work.
+- **Name clashes:** where one name had 2 contents, the second gets a suffix (`….complete.csv`, `pheno_descriptions_categories.x1_x2.csv`). The exception is the GWAS plink2 test's pgen/psam copy: it holds the same genotypes and differs only in a pgen header flag and a FID column, so it is dropped in favour of the copy the other 4 tests use.
+- **Flip fixture:** rebuilt with `make_alt_major_fixture.py` (the inventory recipe) and checked byte-identical to the published copy.
+- **The `_22chr` step-1 prefix:** only `_22chr.bim` is published, because upstream's `_22chr.bed`/`.fam` are byte-identical to `poly.bed`/`.fam` (32 MB). Users link the two files.
+- **Not published:** files that are broken in the source repo (a truncated `_22chr.bed` and a `.bim` that is really a `.bed`) and files no test reads. Cohort tables stay in `syn-cohort-tables`. The sparse GRM, toy gene-location files and the PheWAS-meta fixture stay in the pipeline repo, as the inventory says.
+- **Licence text:** SAIGE's GPL-3.0 text ships as an asset in both releases.
+
+**Options considered:** copy every test folder as is (≈275 MB, many duplicates); regenerate everything with PLINK (bytes would depend on the PLINK version, and the hand-edited CSVs can't be regenerated).
+**Why:** pinned public copies, checked by hash, rebuild byte-identically. Deduplication meets the inventory's "~40 MB" target, and keeping upstream names lets pipelines swap paths with no config logic.
+
+## D22 — Sex-specific code lists expanded from the phenotyping YAMLs (2026-12-02, agent, BUILD_PLAN step 11)
+**Decision:** REF_SEX_SPECIFIC_CODE_LISTS is published as `ref-sex-specific-code-lists-v1` and marked redistributable.
+- **Contents:** the 4 phenotyping `community/sex_specific/*.yaml` files (public repo at `8bbec64`, MIT), unchanged. For each vocabulary, also `sex_specific_<v>.pheno_list.txt` (the format `sex_specific_pheno_file` expects) and a `.codes.tsv`.
+- **How the lists are made:** the YAML glob keys are expanded with fnmatch against each vocabulary's full code set, read at build time only.
+  - phecodeX: `phecodeX_R_sex.csv` (PhecodeX `6c5c6f7`).
+  - phecode 1.2: PheWAS `sex_restriction.RData` (`eae96fa`).
+  - ICD-10-CM: the CMS FY2025 order file, header codes included.
+  - ICD-9-CM: CMS v32 billable codes plus their 3- and 4-character parents.
+- **Pinning:** for the CMS zips, the sha256 is pinned on the file inside each zip, not the zip.
+- **Code format:** codes are dotted the way the phenotyping pipeline names its output columns.
+- **Checks:** every key matches at least 1 code; no code is both female and male; the phecode counts equal the YAML headers (phecodeX 241/64, phecode 1.2 110/33).
+
+**Options considered:** instructions only, because PhecodeX has no licence; publishing the YAMLs alone (but the SAIGE and Plink2 pipelines need plain lists).
+**Why:** the YAMLs are already our own public MIT files. The lists hold only code identifiers and a sex flag: ICD codes are public domain, and the phecode IDs are already in our public YAMLs. No PhecodeX or PheWAS file is copied, which settles the inventory's "unclear" redistribution status. The YAMLs stay the single source of truth, as the recipe asks.
+
+## D23 — Phecode definitions: instructions only, toy stand-in in syn-saige-extdata-pheno (2026-12-02, agent, BUILD_PLAN step 11)
+**Decision:** REF_PHECODE_DEFINITIONS gets `storage = instructions only`.
+- `datasets/ref-phecode-definitions/` holds `DOWNLOAD.md`, `PROVENANCE.md`, and `build.sh <downloaded file>`. The script turns `phecodeX_R_labels.csv` or PheWAS `pheinfo.rda` into the pipelines' `PHENO,DESCRIPTION,CATEGORY` table, with an optional `--prefix`. `PROVENANCE.md` records the expected output sha256 for the pinned upstream versions.
+- The CI stand-in is the existing toy `pheno_descriptions_categories.csv` (same header), published in `syn-saige-extdata-pheno-v1`.
+
+**Options considered:** fetch at run time plus actions/cache (the earlier inventory value); publishing phecode 1.2 from the PheWAS R package (GPL-3).
+**Why:** PhecodeX has no licence. phecode 1.2 is GPL-3 inside the R package but comes from phewascatalog, which states no licence. Core CI only needs a table to join on `PHENO`. A GPL-3 phecode 1.2 release is still possible later if extended tests need real labels.

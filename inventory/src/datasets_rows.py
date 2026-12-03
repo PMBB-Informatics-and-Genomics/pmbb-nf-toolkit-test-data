@@ -66,20 +66,20 @@ d(dataset_id="SYN_GWAMA_META_OUTPUT", name="GWAMA meta output for sumstats_mungi
 
 d(dataset_id="SYN_SAIGE_EXTDATA_GENO", name="SAIGE extdata genotypes (existing)",
   description="SAIGE package example genotypes: genotype_100markers_2chr (bed/pgen/bgen/vcf, split by chr), nfam_100_..._poly bed (step1), _22chr subsets, alt-major flip fixture, chunked bed + chunks_manifest. 1,000-10,000 samples, fake positions",
-  data_category="genotypes", file_formats="bed/bim/fam; pgen; bgen+bgi+sample; vcf.gz", genome_build="none (fake positions 1..N)", ancestries="n/a",
-  current_status="exists in repo", current_location="saige-family-dev test_data/* (~275 MB with duplicates); workbench Plink_2.0_GWAS, Plink2_Score, Plink_Clump test_data",
-  strategy="public full", source_url="https://github.com/saigegit/SAIGE/tree/main/extdata", license="GPL-3.0", redistributable="yes",
-  full_size_approx="extdata 158 MB", test_size_approx="~40 MB deduplicated", storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="Deduplicate across folders into one copy in the test-data repo; keep make_alt_major_fixture.py",
-  feasibility="high", blocker="n", notes="Already works. Dedup saves about 200 MB of git. Fake coordinates: pair with CORE_1KG for anything coordinate-aware", verified="y")
+  data_category="genotypes", file_formats="bed/bim/fam; pgen/pvar/psam; bgen+bgi+sample; vcf.gz+csi; txt/tsv", genome_build="none (fake positions 1..N)", ancestries="n/a",
+  current_status="exists in repo", current_location="release syn-saige-extdata-geno-v1",
+  strategy="public full", source_url="https://github.com/saigegit/SAIGE/tree/99f9346fb7c79841db490c81b5bcb7bf751b9df7/extdata/input; derived copies from pmbb-nf-toolkit-saige-family test_data @ b4d489187efe2f7235e80e19e0a4d5b2483ae7e4", license="GPL-3.0", redistributable="yes",
+  full_size_approx="extdata 158 MB", test_size_approx="41 MB (53 files + SHA256SUMS), deduplicated", storage="shared test-data repo release asset", ci_tier="core",
+  build_recipe="datasets/syn-saige-extdata-geno/build.sh: pinned copies (SAIGE 99f9346 + public saige-family b4d4891), one per distinct file by git blob hash, sha256-checked via manifest.tsv; allele-flip fixture rebuilt with scripts/make_alt_major_fixture.py",
+  feasibility="high", blocker="n", notes="Decision D21. Fake coordinates: use CORE_1KG for coordinate-aware tests. _22chr step-1 prefix: only the .bim is published; link nfam_..._poly.bed/.fam to _22chr.bed/.fam (upstream files are identical). Not published: truncated SVP _22chr.bed, SGATE genotype_100markers.bim (really a .bed), unused genotype_100markers.* and the uncompressed vcf. GWAS plink2 test should use the published chr1/chr2 pgen/psam (its own copy differs only in a pgen header flag and psam FID column).", verified="y")
 
 d(dataset_id="SYN_SAIGE_EXTDATA_PHENO", name="SAIGE extdata phenotypes (+survival, exposures, edge cases) (existing)",
   description="pheno_1000samples* (IID, y_quantitative, y_binary, x1, x2, a1..a10), survival variant, with_exposures, POP2 all-missing edge case",
   data_category="phenotypes/covariates", file_formats="txt; csv", genome_build="n/a", ancestries="n/a",
-  current_status="exists in repo", current_location="saige-family-dev test_data; Plink_2.0_GWAS/test_data",
-  strategy="public full", source_url="https://github.com/saigegit/SAIGE/tree/main/extdata", license="GPL-3.0 (+ local edits)", redistributable="yes",
-  full_size_approx="<5 MB", test_size_approx="<5 MB", storage="shared test-data repo release asset", ci_tier="core", build_recipe="Keep; dedupe",
-  feasibility="high", blocker="n", notes="", verified="y")
+  current_status="exists in repo", current_location="release syn-saige-extdata-pheno-v1",
+  strategy="public full", source_url="https://github.com/saigegit/SAIGE/tree/99f9346fb7c79841db490c81b5bcb7bf751b9df7/extdata/input; test variants from pmbb-nf-toolkit-saige-family @ b4d4891 and pmbb-nf-toolkit-plink-2.0-gwas @ 3fb77ea", license="GPL-3.0 (SAIGE extdata; test edits ours)", redistributable="yes",
+  full_size_approx="<1 MB", test_size_approx="0.6 MB (13 files + SHA256SUMS)", storage="shared test-data repo release asset", ci_tier="core", build_recipe="datasets/syn-saige-extdata-pheno/build.sh: pinned copies, one per distinct file, sha256-checked via manifest.tsv. Cohort tables live in SYN_COHORT_TABLES (not repeated). Includes the toy pheno_descriptions_categories.csv stand-in for REF_PHECODE_DEFINITIONS",
+  feasibility="high", blocker="n", notes="Decision D21. Plink_2.0_GWAS's blank-free data_csv is published as pheno_1000samples.txt_withdosages_withBothTraitTypes.complete.csv; the SVP x1/x2 description table as pheno_descriptions_categories.x1_x2.csv", verified="y")
 
 d(dataset_id="SYN_SAIGE_SPARSE_GRM", name="SAIGE extdata sparse GRM (existing)",
   description="sparseGRM_relatednessCutoff_0.125_2000_randomMarkersUsed.sparseGRM.mtx + sampleIDs",
@@ -447,22 +447,22 @@ d(dataset_id="REF_MR_EXPOSURE_GWAS", name="MR exposure/outcome GWAS instruments"
 d(dataset_id="REF_PHECODE_DEFINITIONS", name="Phecode descriptions/categories and ICD->phecode maps",
   description="PHENO, DESCRIPTION, CATEGORY CSV for SAIGE PheWAS plots/report; ICD9/ICD10-CM->phecode maps (1.2 and X) for making phecode inputs",
   data_category="EHR/OMOP tables", file_formats="csv", genome_build="n/a", ancestries="n/a",
-  current_status="exists only on LPC", current_location="LPC (path in the private site repo); toy pheno_descriptions_categories.csv in SAIGE test_data",
-  strategy="public full", source_url="https://github.com/PheWAS/PhecodeX; https://phewascatalog.org",
-  license="no explicit licence (academic sharing)", redistributable="unclear", full_size_approx="PhecodeX ~3.4 MB", test_size_approx="<100 KB subset",
-  storage="fetch + actions/cache", ci_tier="core",
-  build_recipe="Keep the toy CSV for core tests; extended tests download PhecodeX labels at run time, or commit once licence is clarified with the authors",
-  feasibility="high", blocker="n", notes="", verified="y")
+  current_status="exists only on LPC", current_location="LPC (path in the private site repo); real data: datasets/ref-phecode-definitions/DOWNLOAD.md; CI stand-in pheno_descriptions_categories.csv in release syn-saige-extdata-pheno-v1",
+  strategy="synthetic", source_url="https://github.com/PheWAS/PhecodeX (6c5c6f7); https://github.com/PheWAS/PheWAS data/pheinfo.rda (eae96fa); https://phewascatalog.org",
+  license="PhecodeX: no licence; PheWAS R package: GPL-3", redistributable="no", full_size_approx="PhecodeX ~3.4 MB", test_size_approx="0 (instructions only; CI stand-in in SYN_SAIGE_EXTDATA_PHENO, <1 KB)",
+  storage="instructions only", ci_tier="core",
+  build_recipe="datasets/ref-phecode-definitions/build.sh <phecodeX_R_labels.csv | pheinfo.rda> [--prefix] -> PHENO,DESCRIPTION,CATEGORY; CI uses the toy stand-in from syn-saige-extdata-pheno",
+  feasibility="high", blocker="n", notes="Decision D23. CI strategy: synthetic stand-in (toy CSV); real data instructions only", verified="y")
 
 d(dataset_id="REF_SEX_SPECIFIC_CODE_LISTS", name="Sex-specific phecode/ICD lists",
   description="phecode12, phecodeX v1.1, ICD-10-CM FY2025, ICD-9-CM v32 sex-restriction YAMLs (phenotyping) and plain-text sex-specific pheno lists (SAIGE/Plink2 sex_specific_pheno_file)",
-  data_category="EHR/OMOP tables", file_formats="yaml; txt", genome_build="n/a", ancestries="n/a",
-  current_status="exists in repo", current_location="phenotyping-dev community/sex_specific/*.yaml; SAIGE production lists on the LPC",
-  strategy="public full", source_url="PheWAS R package sex_restriction; https://github.com/PheWAS/PhecodeX phecodeX_R_sex.csv",
-  license="upstream PheWAS repos (GPL-3 for the R package; PhecodeX no licence); ICD codes public domain", redistributable="unclear",
-  full_size_approx="<200 KB", test_size_approx="<200 KB", storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="Generate the SAIGE/Plink2 text lists from the phenotyping YAMLs (one source of truth)",
-  feasibility="high", blocker="n", notes="Overlap between phenotyping and the association pipelines", verified="n")
+  data_category="EHR/OMOP tables", file_formats="yaml; txt; tsv", genome_build="n/a", ancestries="n/a",
+  current_status="exists in repo", current_location="release ref-sex-specific-code-lists-v1 (source YAMLs: phenotyping community/sex_specific/)",
+  strategy="public full", source_url="https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-phenotyping/tree/8bbec64932ec2a32c9c20d7045d7c3da640cc6ee/community/sex_specific (+ PhecodeX 6c5c6f7 phecodeX_R_sex.csv, PheWAS eae96fa sex_restriction.RData, CMS ICD-10-CM FY2025 order file, CMS ICD-9-CM v32, at build time)",
+  license="YAMLs MIT (ours); lists are code identifiers only (ICD public domain; phecode IDs taken from our YAMLs); PhecodeX/PheWAS files used at build time only, not published", redistributable="yes",
+  full_size_approx="<200 KB", test_size_approx="260 KB (12 files + SHA256SUMS)", storage="shared test-data repo release asset", ci_tier="core",
+  build_recipe="datasets/ref-sex-specific-code-lists/build.sh: copy the 4 phenotyping YAMLs; expand their glob keys against each vocabulary's full code set into sex_specific_<v>.pheno_list.txt (for sex_specific_pheno_file) + .codes.tsv; counts checked against YAML headers",
+  feasibility="high", blocker="n", notes="Decision D22. phecodeX 305, phecode12 143, ICD-10-CM 4,476, ICD-9-CM 2,088 sex-specific codes. Overlap between phenotyping and the association pipelines", verified="y")
 
 d(dataset_id="REF_BRAVA_ICD10_DEFINITIONS", name="BraVa / advanced coded phenotype definitions",
   description="~220 ICD-10 phenotype definitions (community/advanced_coded.yaml) and BraVa include/exclude lists (brava-phenotypes.tsv)",
