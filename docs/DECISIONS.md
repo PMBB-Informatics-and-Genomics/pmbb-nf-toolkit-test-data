@@ -480,3 +480,9 @@ PRS-CSx (commit bdf5f30) ran with `--pop=EUR,AFR --meta=True` on chr1/19/22 and 
 
 - **Decision:** the overhaul plan now migrates `GRS` and `GWAS_Catalog_Lookup` in a new Phase 3b (supporting tools for PLINK2 Score and the post-GWAS pipelines), so `usage.csv` lists them. Repo names `pmbb-nf-toolkit-grs` and `pmbb-nf-toolkit-gwas-catalog-lookup` are provisional: Phase 3b decides whether each becomes a pipeline or a module folded into a consumer.
 - **Rows:** GRS reads sumstats + a SNP list (`CORE_SIM_SUMSTATS_PANEL`). The catalog lookup reads `REF_GWAS_CATALOG` and clump output on the same fixture. Its legacy `trait_map` (an EFO map from a study phenotype dictionary) and Open Targets inputs have no dataset yet; scope them in Phase 3b.
+
+## D30 — Repo names in git history can stay public (2026-12-03, Zach)
+
+- **Context:** D26 removed unpublished project and development repo names from the tree, but commits made before it still mention `achilles-tendinopathy-post-gwas`, `predixcan-pmbbv4`, `geno_pheno_workbench`, `pmbb-nf-toolkit-phenotyping-dev` and `pmbb-nf-toolkit-saige-family-dev` (6–8 commits each). They become visible when the repo goes public.
+- **Decision:** the names are fine to be public. No history rewrite; D27 stays the only one.
+- **Pre-public re-check (2026-12-03):** scrub check passes on the tree; commits since step 12 add no paths, hosts or PMBB data; no release note mentions the LPC or private repos; no repo secrets; `build-dataset` is `workflow_dispatch` only and `inventory` is read-only. Zach makes the repo public through the web UI. After that: rulesets protecting `main` and all tags (no deletion, force push or tag update; creation allowed so `build-dataset` can publish `-vN`).
