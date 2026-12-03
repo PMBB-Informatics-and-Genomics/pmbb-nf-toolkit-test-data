@@ -226,3 +226,36 @@ ClinVar **2026-11-22** (`vcf_GRCh38/archive_2.0/2026/clinvar_20261122.vcf.gz`: t
 - **Determinism.** Seeds are `sha256("nftk-sumstats-v1:<label>")`, one per random stream, so each cohort's noise is independent of which other cohorts are built. BLAS runs single-threaded and floats are written with 4–6 significant digits. Rebuilds are byte-identical (`--verify`).
 
 **Result:** core: 12 files, 21.0 MB. HM3: 24 files, 28.4 MB (EUR 44,515 / AFR 49,574 / EAS 40,410 HapMap3 SNPs). The inventory estimates were 1–5 MB and < 5 MB. The difference is accepted because both are far below runner limits and the plan's ≤ 500 MB per-asset budget, and CI can download single files with `gh release download -p`.
+
+## D9 — REF_GRCH38_FASTA: full-length chr-prefixed contigs, N outside the panel, chr22 whole (2026-12-02, agent, BUILD_PLAN step 6)
+
+**Decision:** `datasets/ref-grch38-fasta/build.sh` builds `ref_grch38_panel.fa.gz` (+ `.fai`, `.gzi`, `.unmasked.bed`, manifest); release `ref-grch38-fasta-v1`, 15.2 MB. Source: Ensembl 113 unmasked (`dna`) per-chromosome FASTA for chr1, chr2, chr10, chr19 and chr22, sha256-pinned. Contigs keep their real GRCh38 lengths and are renamed to `chrN`. Real sequence is kept for R1–R5 and for the whole of chr22; every other base is `N` (`bedtools maskfasta`).
+
+**Options considered:** (a) region slices as separate contigs (`chr19:44000001-46000000`); (b) full-length contigs with `N` outside the panel, as the inventory recipe suggests; (c) as (b), but chr22 masked down to R6/R7 plus small flanks around the backbone SNPs; (d) a `chr`-prefixed file plus a `_nochr` copy for VEP.
+
+**Why (b) with chr22 whole, and no _nochr copy:**
+- Usage (`usage.csv`) is VEP `--fasta` (with `--hgvs` always on). It needs coordinates identical to the input VCF, which rules out (a). Other likely uses (`bcftools norm -f` on the core fixture) need the same.
+- Runs of `N` cost almost nothing once bgzipped (about 0.2 MB over 680 Mb).
+- The backbone's 47k SNPs are spread over chr22. Flanks wide enough for HGVS/normalisation would cover most of the chromosome anyway, so (c) saves little and adds complexity. Whole chr22 costs about 11 MB and stays well under budget.
+- VEP 113's `FastaSequence.pm` tries sequence names with and without `chr`, so one `chr`-prefixed file serves both the Ensembl (bare-name) cache and `chr`-prefixed VCFs. That makes (d) unnecessary and keeps the "chr-prefixed everywhere" rule.
+
+**Checks:** 0 REF mismatches (`bcftools norm --check-ref e`) over all 135,665 records of `core-1kg-hg38-panel-geno-v1` and all 57,340 `ref-hapmap3-b38-v1` sites. Rebuilds are byte-identical (`--verify`).
+
+## D10 — REF_HAPMAP3_B38: Broad HapMap 3.3 sites on R1–R7 + chr22, four text layouts (2026-12-02, agent, BUILD_PLAN step 6)
+
+**Decision:** `datasets/ref-hapmap3-b38/build.sh` writes every biallelic PASS SNP of the Broad `hapmap_3.3.hg38.vcf.gz` (the same file and filter as the backbone, D1.3; no MAF filter) that lies inside R1–R7 or anywhere on chr22: 57,340 SNPs, release `ref-hapmap3-b38-v1`, 5.8 MB. The chr22 rows equal `backbone_chr22_hm3.bed` exactly, and the build checks this. Outputs:
+- `.bed`: 0-based BED, columns chrom, POS-1, POS, rsID, REF, ALT. Same column order as the legacy `hapmap_phase3_snps_b38.bed`.
+- `.range.txt`: chrom, POS, POS, rsID, 1-based.
+- `.snplist`: `SNP A1 A2` with A1 = ALT, A2 = REF (LDSC `w_hm3.snplist` layout).
+- `.variant_ids.txt`: `chr:pos:ref:alt`.
+
+**Options considered:** (a) the LDSC `w_hm3.snplist`/`hm3_no_MHC.list` (Zenodo 10515792, CC BY 4.0), joined to GRCh38 positions; (b) the Broad HapMap 3.3 hg38 VCF; a single BED vs several layouts; MAF filter or not.
+
+**Why:**
+- (b): Zenodo is still blocked for scripted fetches (D1.3). (b) is the source the backbone already uses, has GRCh38 positions, and is a superset of the LDSC list.
+- Several layouts: `ldsc_family` passes `hapmap3_bed` to `plink2 --extract range`, which is 1-based inclusive (tested: `range` == `bed1`). A strict 0-based BED would also select POS-1 there, so a `.range.txt` is shipped alongside the standard BED (`--extract bed0`). `munge_sumstats --merge-alleles` and the MR scaffold want rsIDs and alleles (`.snplist`), and the core fixture uses `chr:pos:ref:alt` IDs (`.variant_ids.txt`). All are tiny.
+- No MAF filter: consumers apply their own.
+- 7 chr22 source records carry merged IDs (`rs9617611,rs12170671`); the first rsID is kept.
+- `hm3_no_MHC` is not shipped separately: the panel has no chr6, so it would equal `.snplist`.
+
+**Numbers:** R1 1,586; R2 2,799; R3 2,741; R4 919; R5 1,742; R6 1,605; R7 1,580; chr22 47,553. 53,173 match a `core-1kg-hg38-panel-geno-v1` variant by ID; `--extract range --snps-only` selects 53,224. Byte-identical rebuilds.

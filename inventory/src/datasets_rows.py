@@ -177,13 +177,13 @@ d(dataset_id="SYN_POSTGWAS_GENE_LISTS", name="Toy gene lists / upstream outputs 
 # ======================= PUBLIC REFERENCES =======================
 d(dataset_id="REF_GRCH38_FASTA", name="GRCh38 reference FASTA",
   description="Primary assembly FASTA (+fai). VEP expects the Broad Homo_sapiens_assembly38 with chr stripped (_nochr)",
-  data_category="reference genome", file_formats="fasta(.gz) + fai/gzi", genome_build="GRCh38", ancestries="n/a",
-  current_status="exists only on LPC", current_location="LPC (path in the private site repo)",
-  strategy="public subset", source_url="https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr22.fa.gz; nf-core/test-datasets modules: genome/chr22/sequence/hg38.chr22.fasta; gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.fasta",
-  license="public domain (GRC)", redistributable="yes", full_size_approx="3.25 GB (Broad, uncompressed); 882 MB gz (Ensembl)", test_size_approx="chr22 51 MB uncompressed / 12 MB gz; 1-2 Mb region <1 MB",
+  data_category="reference genome", file_formats="fasta.gz (bgzip) + fai/gzi; bed (unmasked intervals)", genome_build="GRCh38 (Ensembl 113, chr-prefixed)", ancestries="n/a",
+  current_status="exists in repo", current_location="release ref-grch38-fasta-v1",
+  strategy="public subset", source_url="https://ftp.ensembl.org/pub/release-113/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.chromosome.{1,2,10,19,22}.fa.gz",
+  license="GRCh38 sequence: GRC/INSDC, no restrictions; Ensembl data: no restrictions on use or redistribution", redistributable="yes", full_size_approx="3.25 GB (Broad, uncompressed); 882 MB gz (Ensembl)", test_size_approx="15.2 MB (ref_grch38_panel.fa.gz 15.0 MB + .fai/.gzi; chr1/2/10/19/22 full-length, N outside the panel, chr22 whole)",
   storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="samtools faidx on chr22 (or region, keeping full-length contig coordinates by masking); rename chr22->22 to match the _nochr convention; bgzip + faidx",
-  feasibility="high", blocker="n", notes="Mind chr naming: Broad/UCSC 'chr22', Ensembl '22', VEP config uses _nochr. Overlaps with nf-core so it could be fetched from there", verified="y")
+  build_recipe="Ensembl 113 unmasked per-chromosome FASTA (sha256-pinned); rename to chrN; keep R1-R5 and all of chr22, mask everything else to N with bedtools maskfasta (full-length contigs, real coordinates); concat in karyotypic order; bgzip + samtools faidx (.fai/.gzi). datasets/ref-grch38-fasta/build.sh",
+  feasibility="high", blocker="n", notes="Decision D9. chr-prefixed, no _nochr copy: VEP 113 FastaSequence.pm looks up names with and without the chr prefix, so it works with the Ensembl bare-name cache. The VEP pipeline's Homo_sapiens_assembly38_nochr.fasta param should point at ref_grch38_panel.fa.gz. REF-checked against every record of core-1kg-hg38-panel-geno-v1 (0 mismatches). Variants outside R1-R7/chr22 land in N.", verified="y")
 
 d(dataset_id="REF_VEP_CACHE", name="Ensembl VEP offline cache (homo_sapiens, indexed, GRCh38)",
   description="Transcript/regulatory/variant cache for --everything (SIFT, PolyPhen, MANE, existing variants, gnomAD/1KG AF). Version must match the container (currently release 113)",
@@ -275,13 +275,13 @@ d(dataset_id="REF_1KG_HG38_PLINK", name="1000G Phase 3 hg38 per-superpopulation 
 
 d(dataset_id="REF_HAPMAP3_B38", name="HapMap3 SNP set (b38 BED and LDSC w_hm3 snplist)",
   description="HapMap3 SNP positions on GRCh38 (BED) for LDSC LD-score restriction and simulators; w_hm3.snplist / hm3_no_MHC.list for rsID-based uses",
-  data_category="variant annotation DB/cache", file_formats="bed; txt", genome_build="GRCh38 (BED); build-agnostic rsIDs (snplist)", ancestries="n/a",
-  current_status="exists only on LPC", current_location="LPC (path in the private site repo)",
-  strategy="public subset", source_url="https://zenodo.org/records/10515792 (hm3_no_MHC.list.txt, CC BY 4.0); nf-core test-datasets chr21 HapMap 3.3 VCF",
-  license="CC BY 4.0 (Zenodo LDSC files); HapMap public", redistributable="yes", full_size_approx="~12-30 MB", test_size_approx="chr21-22 <1 MB",
+  data_category="variant annotation DB/cache", file_formats="bed; txt (plink range); snplist (SNP A1 A2); txt (chr:pos:ref:alt IDs)", genome_build="GRCh38 (chr-prefixed); rsIDs in snplist", ancestries="n/a",
+  current_status="exists in repo", current_location="release ref-hapmap3-b38-v1",
+  strategy="public subset", source_url="https://storage.googleapis.com/gcp-public-data--broad-references/hg38/v0/hapmap_3.3.hg38.vcf.gz (Broad GATK bundle, remote tabix)",
+  license="HapMap: public, no restrictions (Broad GATK resource bundle, open bucket). Zenodo LDSC list (CC BY 4.0) not used", redistributable="yes", full_size_approx="~12-30 MB", test_size_approx="5.8 MB (57,340 SNPs: R1-R7 + all chr22; .bed, .range.txt, .snplist, .variant_ids.txt)",
   storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="Filter hm3 list to chr21/22; build the b38 BED by joining rsIDs to a dbSNP/1KG GRCh38 pvar",
-  feasibility="high", blocker="n", notes="The old alkesgroup URL is 404 and Zenodo returns 403 to scripted fetches, so mirror it. Fix the stale path in ldsc_family test_config.py", verified="y")
+  build_recipe="Broad HapMap 3.3 hg38 VCF, PASS biallelic SNPs (same filter as backbone, no MAF filter) inside R1-R7 or on chr22; first rsID of merged IDs; write BED (POS-1,POS,rsID,REF,ALT), PLINK range file (POS,POS,rsID), LDSC-style snplist (SNP A1=ALT A2=REF), chr:pos:ref:alt ID list. datasets/ref-hapmap3-b38/build.sh",
+  feasibility="high", blocker="n", notes="Decision D10. chr22 rows == datasets/_common/backbone_chr22_hm3.bed. 53,173 SNPs match core-1kg-hg38-panel-geno IDs. ldsc_family passes hapmap3_bed to plink2 --extract range (1-based): use ref_hapmap3_b38_panel.range.txt, or .bed with --extract bed0. Follow-up in achilles-tendinopathy-post-gwas: fix the stale hapmap3_bed path in ldsc_family config.yaml/test_config.py. hm3_no_MHC = snplist (no chr6 in panel).", verified="y")
 
 d(dataset_id="REF_ENSEMBL_GENE_COORDS", name="Ensembl GRCh38 gene coordinates (BioMart export / GTF)",
   description="gene_id, chromosome, start, end, gene_symbol table. SAIGE/ExWAS use release 111 (homo_sapiens_111_b38.txt); post-GWAS and the PMBB bundle use release 113 (ENSG_locations_symbols, with a renamed-header copy)",
