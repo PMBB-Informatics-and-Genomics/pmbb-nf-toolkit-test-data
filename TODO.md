@@ -72,11 +72,14 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 
 ## Before making the repo public
 
-- [ ] Check every `PROVENANCE.md` and every release asset: public sources only, nothing PMBB-derived.
-- [ ] `inventory/usage.csv` names repos that are not published (`achilles-tendinopathy-post-gwas`, `predixcan-pmbbv4`). Decide whether those names can be public, or replace them with generic labels.
-- [ ] Run the overhaul scrub check over the whole repo.
-- [ ] Confirm `datasets/ref-vep-cadd/out/` (real CADD slice, gitignored) is never uploaded as a release asset or workflow artifact.
-- [ ] Review `datasets/ref-prscsx-ld-panels/PROVENANCE.md` and `datasets/core-1kg-hg38-panel-prscsx-ld/PROVENANCE.md`.
+- [x] Check every `PROVENANCE.md` and every release asset: public sources only, nothing PMBB-derived. All 27 `PROVENANCE.md` files reviewed (source URLs, pinned versions/commits/checksums, licence, why redistribution is or isn't allowed); added the missing redistribution statements to `syn-postgwas-gene-lists` and `syn-saige-group-files`. All 21 releases: the `SHA256SUMS` asset equals the committed one, asset names equal its entries, and GitHub's sha256 digest of every asset matches (2026-12-02, step 12).
+- [x] Inventory: every `shared test-data repo release asset` row (22 rows, 21 releases; REF_1KG_HG38_PLINK shares `core-1kg-hg38-panel-geno-v1`) has `current_status = exists in repo` and its release in `current_location`; `python3 inventory/src/build.py` passes. No release-asset row is left unbuilt. Not built here, by design: `instructions only` rows (REF_VEP_CADD, REF_VEP_DBNSFP, REF_VEP_SPLICEAI, REF_PRSCSX_LD_PANELS, REF_PHECODE_DEFINITIONS; licence), SYN_GWAMA_META_OUTPUT (later, needs a GWAMA_META run), PGS weights (open licence decision below); all other rows live in pipeline repos (2026-12-02).
+- [ ] Zach: the git history is public once the repo is. Commit author emails are `frogriguez`'s personal address and a GitHub noreply address; no history rewrite is allowed, so confirm that is acceptable (or decide otherwise) before going public.
+- [ ] Zach: make the repo public (Phase 2, before pipeline CI fetches from it). Release notes of the v1 releases are the PROVENANCE.md text at publish time.
+- [ ] `inventory/usage.csv` names repos that are not published (`achilles-tendinopathy-post-gwas`, `predixcan-pmbbv4`). Decide whether those names can be public, or replace them with generic labels. Checked 2026-12-02: `usage.csv` names 5 repos; `achilles-tendinopathy-post-gwas` and `predixcan-pmbbv4` are not under the org, and `geno_pheno_workbench`, `pmbb-nf-toolkit-phenotyping-dev`, `pmbb-nf-toolkit-saige-family-dev` are private (the same names also appear in TODO.md, docs and `datasets_rows.py` notes). Zach's call.
+- [x] Run the overhaul scrub check over the whole repo. Passes; extra greps for `/home`, `/project`, `/static`, `/appl`, cluster hostnames, usernames and LPC paths over the tree and the full git history found only public URLs (NCBI `.../home/about/policies/`, marked `scrub:allow`) and path-free mentions of "the LPC" (2026-12-02).
+- [x] Confirm `datasets/ref-vep-cadd/out/` (real CADD slice, gitignored) is never uploaded as a release asset or workflow artifact. No release or artifact holds it (the only artifacts are `ref-gtex-predictdb-models`); `build.sh` without an input file exits before writing, and `build-dataset` now refuses any dataset with `DOWNLOAD.md` and no committed `SHA256SUMS` (CADD, dbNSFP, SpliceAI, phecodes, PRS-CSx panels) (2026-12-02).
+- [x] Review `datasets/ref-prscsx-ld-panels/PROVENANCE.md` and `datasets/core-1kg-hg38-panel-prscsx-ld/PROVENANCE.md`. Both fine: no upstream panel data is used; the stand-in is computed from 1000G + HapMap only (2026-12-02).
 
 ## Open decisions
 

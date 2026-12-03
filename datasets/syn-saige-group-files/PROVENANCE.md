@@ -17,6 +17,8 @@ Release: `syn-saige-group-files-v1`. Rebuild: `conda run --no-capture-output -n 
 
 All 10 Ensembl files are sha256-pinned in `build.sh` and cached in `datasets/_common/cache/saige-group-files/raw/`.
 
+**Why redistribution is allowed:** the group files hold only Ensembl 113 gene IDs, variant IDs of the public 1000 Genomes core fixture and consequence labels computed here by `bcftools csq` from Ensembl gene models (Ensembl: no restrictions). No genotypes are shipped, and nothing is derived from PMBB.
+
 ## Steps (`build.sh`, `scripts/canonical_gff.py`, `scripts/make_groups.py`; Python run with `-I`)
 
 1. Concatenate the five chromosomes into one `chr`-prefixed bgzipped FASTA, then `samtools faidx` it (cached).

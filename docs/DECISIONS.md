@@ -452,3 +452,9 @@ PRS-CSx (commit bdf5f30) ran with `--pop=EUR,AFR --meta=True` on chr1/19/22 and 
 - **Licence:** NCBI Gene / dbSNP are public domain. The UniProtKB cross-references (from `gene_refseq_uniprotkb_collab`) are CC BY 4.0 and attributed in PROVENANCE.md. Biofilter (MIT) is only used to build and is not redistributed.
 
 **Result:** 29 MB (inventory guess was < 20 MB; the extra is mostly NCBI "biological-region" genes on chr22 and the shipped source archive), well under the 500 MB asset budget. The build takes about 2 min from cache; the first run downloads about 3.5 GB of dbSNP reports.
+
+## D25 — Pre-public check: build-dataset refuses instructions-only datasets (2026-12-02, agent, BUILD_PLAN step 12)
+
+- **Context:** the pre-public checklist asks to confirm that data we can't redistribute (e.g. the real CADD slice in `datasets/ref-vep-cadd/out/`) never reaches a release asset or a workflow artifact. Today no release or artifact holds it, and `ref-vep-cadd/build.sh` exits without an input file. But `build-dataset` uploads `out/` as an artifact for any dataset that builds, so a later change to such a `build.sh` could leak it.
+- **Decision:** `build-dataset` fails at input validation for any dataset folder with `DOWNLOAD.md` and no committed `SHA256SUMS` (ref-vep-cadd, ref-vep-dbnsfp, ref-vep-spliceai, ref-phecode-definitions, ref-prscsx-ld-panels). `ref-vep-loftee` has a `DOWNLOAD.md` for the optional real PhyloCSF data but its default build is the published synthetic one, so it keeps working.
+- **Other step 12 results:** scrub check and path/host/user greps clean (tree and history); all 21 releases match their committed `SHA256SUMS` (asset file, names and GitHub sha256 digests); every PROVENANCE.md reviewed, two redistribution statements added. The `usage.csv` repo names, commit-author emails in the history and making the repo public are left to Zach (stop conditions).
