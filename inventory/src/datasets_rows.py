@@ -97,12 +97,14 @@ d(dataset_id="SYN_COHORT_TABLES", name="Cohort membership / related / sample lis
   storage="shared test-data repo release asset", ci_tier="core", build_recipe="datasets/syn-cohort-tables/build.sh: kg_panel.* from datasets/_common/samples.tsv via make_kg_cohorts.py (seeded sha256 ranking, nftk-cohort-v1); saige_extdata.* fetched byte-for-byte from the public pipeline repos at pinned commits and checked against pinned sha256 values; byte-identical rebuild (--verify)",
   feasibility="high", blocker="n", notes="Decision D7 (cohort tables). Pairs with CORE_SIM_PHENO_COVAR (kg_panel.*) and SYN_SAIGE_EXTDATA_* (saige_extdata.*). The kg_panel related list only exercises related_list: the 1000G set is unrelated by design. Pipeline repos can delete their 42+6+5+4 copies once CI fetches this release. Production defaults are PMBB sample tables on the LPC", verified="n/a")
 
-d(dataset_id="SYN_SAIGE_GROUP_FILES", name="Toy SAIGE group files (existing)",
-  description="group_new_snpid.chrN.txt / group_new_rsid_rare_vars_chrN.txt with GENE1.. var/anno lines (lof, missense)",
-  data_category="variant annotation DB/cache", file_formats="txt", genome_build="none", ancestries="n/a",
-  current_status="exists in repo", current_location="saige-family-dev test_data", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
-  full_size_approx="<100 KB", test_size_approx="<100 KB", storage="shared test-data repo release asset", ci_tier="core", build_recipe="Keep",
-  feasibility="high", blocker="n", notes="Production uses PMBB VEP/BRAVA group files on the LPC", verified="n/a")
+d(dataset_id="SYN_SAIGE_GROUP_FILES", name="SAIGE group files for the core genotypes",
+  description="SAIGE group files syn_saige_group.chr{1,2,10,19,22}.txt over 147 R1-R7 protein-coding genes (Ensembl 113 ENSG region names), variant IDs chrN:pos:ref:alt matching core-1kg-hg38-panel-geno-v1, anno pLoF/missense/synonymous from bcftools csq on Ensembl_canonical transcripts; plus genes.tsv, variants.tsv, gene_list.txt",
+  data_category="variant annotation DB/cache", file_formats="txt; tsv", genome_build="GRCh38 (chr-prefixed, Ensembl 113)", ancestries="n/a",
+  current_status="exists in repo", current_location="release syn-saige-group-files-v1 (old toy GENE1 files remain in saige-family-dev test_data until the pipeline switches)",
+  strategy="synthetic", source_url="Ensembl 113 GFF3 + DNA FASTA chr1/2/10/19/22 (sha256-pinned) + core pvar", license="ours (derived from Ensembl, no restrictions)", redistributable="yes",
+  full_size_approx="<100 KB", test_size_approx="165 KB", storage="shared test-data repo release asset", ci_tier="core",
+  build_recipe="datasets/syn-saige-group-files/build.sh: bcftools csq -l on Ensembl 113 GFF3, canonical transcripts, most severe class per gene; byte-identical rebuild (--verify)",
+  feasibility="high", blocker="n", notes="Decision D15. CI grouptest_annotation must be 'pLoF,missense,synonymous,pLoF;missense' (no damaging/other missense split). Smoke-tested with SAIGE 1.3.6 step1+step2 set tests; SAIGE step1 needs a numeric-chromosome .bim. All 147 region names are in ref-ensembl-gene-coords-v1. Production uses PMBB VEP/BRAVA group files on the LPC. Verified: rebuild byte-identical 2026-12-02", verified="y")
 
 d(dataset_id="SYN_VEP_GROUP_FILES_CHR22", name="Realistic group files from the VEP fixture",
   description="SAIGE group files with real pLoF/damaging_missense/other_missense/synonymous masks for chr22 genes, produced by VEP make_group_files on SYN_VEP_INPUT_VCF",
@@ -169,10 +171,11 @@ d(dataset_id="SYN_VEP_PLUGIN_OUTPUTS", name="Synthetic VEP plugin / annotated-TS
 
 d(dataset_id="SYN_POSTGWAS_GENE_LISTS", name="Toy gene lists / upstream outputs for post-GWAS downstream modules",
   description="genes.tsv files as written by MAGMA/TWAS/SMR, with planted pathway overlaps; MAGMA gene z-scores for scDRS",
-  data_category="gene sets/pathways", file_formats="tsv", genome_build="n/a", ancestries="n/a",
-  current_status="missing", current_location="", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
-  full_size_approx="n/a", test_size_approx="<100 KB", storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="Write by hand or with a seeded script; later replace with real chained outputs", feasibility="high", blocker="n", notes="", verified="n/a")
+  data_category="gene sets/pathways", file_formats="tsv, MAGMA .genes.out, scDRS .gs", genome_build="GRCh38 (Ensembl 113 gene coords, chr-prefixed; MAGMA .genes.out numeric CHR)", ancestries="n/a",
+  current_status="exists in repo", current_location="release syn-postgwas-gene-lists-v1", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
+  full_size_approx="n/a", test_size_approx="56 KB (8 files + SHA256SUMS)", storage="shared test-data repo release asset", ci_tier="core",
+  build_recipe="datasets/syn-postgwas-gene-lists/build.sh: seeded script (random.Random('nftk-postgwas-v1')) over the ref-msigdb panel gene universe (154 genes); 14 signal genes (Reactome plasma-lipoprotein set panel members + regions.bed anchors) nominated by MAGMA (14), TWAS (9), SMR (8); scDRS gs + zscore; pathway_overlap.tsv and truth.tsv; depends on ref-msigdb-v1 (checksum-checked); byte-identical rebuild (--verify)",
+  feasibility="high", blocker="n", notes="Decision D14. Later replace with real chained outputs. Verified: rebuild byte-identical 2026-12-02", verified="y")
 
 # ======================= PUBLIC REFERENCES =======================
 d(dataset_id="REF_GRCH38_FASTA", name="GRCh38 reference FASTA",
@@ -391,14 +394,14 @@ d(dataset_id="REF_GTEX_PREDICTDB_MODELS", name="GTEx v8 PredictDB models + covar
 
 d(dataset_id="REF_MSIGDB", name="MSigDB gene sets (GMT)",
   description="Hallmark, GO:BP, Reactome, C2, C3 (TFT, MIR), BioCarta in GMT/MAGMA set format",
-  data_category="gene sets/pathways", file_formats="gmt", genome_build="n/a", ancestries="n/a",
-  current_status="missing", current_location="(names only in config)", strategy="public subset",
-  source_url="https://www.gsea-msigdb.org/gsea/msigdb",
-  license="CC BY 4.0 (v2022.1+), except KEGG and BioCarta (own terms)", redistributable="yes",
-  full_size_approx="~30-40 MB all; Hallmark ~50 KB", test_size_approx="<200 KB",
+  data_category="gene sets/pathways", file_formats="gmt; MAGMA set-annot (txt); tsv", genome_build="n/a", ancestries="n/a",
+  current_status="exists in repo", current_location="release ref-msigdb-v1", strategy="public subset",
+  source_url="https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/ (MSigDB v2026.2.Hs) + Ensembl 113 entrez xref/GTF",
+  license="CC BY 4.0 (MSigDB); KEGG_LEGACY, KEGG_MEDICUS, BioCarta and ST_ sets excluded, never downloaded", redistributable="yes",
+  full_size_approx="~30-40 MB all; Hallmark ~50 KB", test_size_approx="0.6 MB (40 files incl. NOTICE + SHA256SUMS; 599,479 bytes)",
   storage="shared test-data repo release asset", ci_tier="core",
-  build_recipe="Commit Hallmark + a handful of GO/Reactome sets that contain fixture chr22 genes; do not commit BioCarta/KEGG (use a synthetic set with the same name pattern)",
-  feasibility="high", blocker="n", notes="Shared by gene_enrichment_magma and pathway_enrichment", verified="y")
+  build_recipe="datasets/ref-msigdb/build.sh: Hallmark (all 50) + top 20 sets per sub-collection (c2.cgp, c2.cp.pid [7], c2.cp.reactome, c2.cp.wikipathways, c3.mir, c3.tft, c5.go.bp) with >=2 R1-R7 protein-coding genes and <=200 members, full membership; merged c2.all/c3.all; 5 synthetic NFTK_NULL sets + 5 synthetic BIOCARTA_NFTK_SYNTH stand-ins (hash-ranked); GMT symbols + entrez + MAGMA set-annot; byte-identical rebuild (--verify)",
+  feasibility="high", blocker="n", notes="Decision D13. Shared by gene_enrichment_magma and pathway_enrichment. BioCarta in the pathway_enrichment config is served by synthetic BIOCARTA_NFTK_SYNTH_* sets; no KEGG in CI (configs that list KEGG need another collection). Redistributed: CC BY collections only, attribution in NOTICE.txt. Verified: rebuild byte-identical 2026-12-02", verified="y")
 
 d(dataset_id="REF_SMR_BESD", name="SMR BESD QTL summary data (pQTL / mQTL / eQTL)",
   description="BESD (.besd/.esi/.epi) for SMR/HEIDI; planned Fenland pQTL (PWAS) and McRae/Hatton blood mQTL (mSMR)",

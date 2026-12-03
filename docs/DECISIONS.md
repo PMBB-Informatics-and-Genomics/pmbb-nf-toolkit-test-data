@@ -297,3 +297,27 @@ PRS-CSx (commit bdf5f30) ran with `--pop=EUR,AFR --meta=True` on chr1/19/22 and 
 - **Format fidelity:** fresh sqlite db with the upstream CREATE TABLE/INDEX statements, sorted rows, VACUUM. Covariance rows keep the upstream order. Byte-identical rebuilds, and the manifest also carries content hashes of the decompressed covariance files.
 - **D1.6 follow-up confirmed with real models:** real MASHR eQTL models (Whole_Blood + Brain_Hypothalamus) have genes in **all 7 regions**: R1 2, R2 11, R3 10, R4 30, R5 57, R6 13, R7 13. The full 49-tissue census is written to the manifest at build time. Whole_Blood: 111 genes / 194 weights in the panel; 192/194 weights match core fixture variants.
 - **Download route:** Zenodo returns HTTP 403 ("unusual traffic") to the local build network. `build.sh` fetches only from the official Zenodo URLs with md5 checks, and the dataset is built on a GitHub runner with the `build-dataset` workflow. I tried an Internet Archive copy of the Zenodo URLs as a fallback; the permission system blocked it, so build.sh does not use it.
+
+## D13 — REF_MSIGDB: CC BY 4.0 MSigDB subset, KEGG/BioCarta excluded with synthetic stand-ins (2026-12-02, agent, BUILD_PLAN step 6)
+
+**Decision:** Publish a subset of MSigDB v2026.2.Hs as release `ref-msigdb-v1`. It has Hallmark (all 50 sets) and, from c2.cgp, c2.cp.pid, c2.cp.reactome, c2.cp.wikipathways, c3.mir, c3.tft and c5.go.bp, the top 20 sets with at least 2 R1-R7 protein-coding genes and at most 200 members. Sets keep all their members. Merged c2.all and c3.all files are included. The release has symbols and Entrez GMTs and MAGMA set-annot files. It also has 5 synthetic `NFTK_NULL_*` sets (no signal or anchor genes) and 5 synthetic `BIOCARTA_NFTK_SYNTH_*` stand-ins (`_01` holds the planted signal genes). KEGG_LEGACY, KEGG_MEDICUS, BioCarta and ST_ sets are never downloaded, and `build.sh` fails if any of them appear in the output.
+
+**Options considered:** full MSigDB (~35k sets, too big, includes restricted sets); instructions only (not needed: the licence is CC BY 4.0); a hand-picked handful of sets.
+
+**Why:** The MSigDB licence page says CC BY 4.0 for v6.0-v7.5.1 and v2022.1+, with separate terms for KEGG (Kanehisa copyright; MEDICUS is CC BY-SA) and BioCarta (permission granted to Broad only). The site asks for free registration, but the release files download without an account, and the licence sets the redistribution terms. Attribution ships with the release as `nftk_panel_msigdb.NOTICE.txt`. Synthetic BioCarta sets let the pathway_enrichment config, which lists BIOCARTA, run in CI. Selection is ranked and has no RNG, so it is deterministic.
+
+## D14 — SYN_POSTGWAS_GENE_LISTS: seeded synthetic MAGMA/TWAS/SMR gene results with planted pathway signal (2026-12-02, agent, BUILD_PLAN step 6)
+
+**Decision:** Generate gene-level results over the ref-msigdb gene universe (154 panel protein-coding genes that have a symbol and an Entrez ID). There are 14 signal genes: the panel members of REACTOME_PLASMA_LIPOPROTEIN_ASSEMBLY_REMODELING_AND_CLEARANCE plus the regions.bed anchor genes. Signal genes get |z| from U(4.5, 8); all other genes get N(0,1) truncated to |z| < 3. A gene is nominated when it passes Bonferroni. MAGMA nominates all 14 signal genes, TWAS 9 and SMR 8. The release also has scDRS .gs and z-score files, a pathway overlap table and a truth table. The build fails if nominated genes differ from planted genes, or if any null set overlaps. The ref-msigdb sets are rebuilt inside the build and checked against ref-msigdb's committed SHA256SUMS.
+
+**Options considered:** hand-written lists; real chained outputs (the post-GWAS modules are still scaffolds).
+
+**Why:** The inventory strategy is synthetic. The planted, known answers allow exact assertions in CI. It can be swapped for real chained outputs later.
+
+## D15 — SYN_SAIGE_GROUP_FILES: bcftools csq group files on canonical Ensembl 113 transcripts, labels pLoF/missense/synonymous (2026-12-02, agent, BUILD_PLAN step 6)
+
+**Decision:** Build SAIGE group files from the core genotype variants (core-1kg-hg38-panel-geno-v1) in R1-R7. Consequences come from `bcftools csq -l` on Ensembl 113 GFF3, limited to each protein-coding gene's Ensembl_canonical transcript. Each variant gets the most severe of three classes per gene: pLoF (stop_gained/frameshift/splice donor or acceptor/start_lost), missense (missense/inframe/stop_lost) or synonymous. Region names are unversioned ENSG IDs. The files are 5 per-chromosome group files: 147 genes and 1,355 gene × variant rows. The release also has genes.tsv, variants.tsv and gene_list.txt (anchor genes).
+
+**Options considered:** keep the toy GENE1/rs1 files (the IDs don't match any fixture); run VEP + LOFTEE + predictors (that is SYN_VEP_GROUP_FILES_CHR22's job, and too heavy for a core fixture); split missense into damaging_missense/other_missense with fake scores (would look like real predictions).
+
+**Why:** The group files must match the core genotype IDs and the Ensembl 113 gene IDs in ref-ensembl-gene-coords. All 147 do. bcftools is already in the env and is deterministic. CI configs must set `grouptest_annotation = "pLoF,missense,synonymous,pLoF;missense"`. Smoke-tested with SAIGE 1.3.6, which needs a .bim with numeric chromosome names for step 1.

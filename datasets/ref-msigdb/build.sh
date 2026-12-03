@@ -16,7 +16,8 @@
 #   .<collection>.{symbols.gmt,entrez.gmt,entrez.magma.txt} for collections
 #     h.all c2.all c2.cgp c2.cp.pid c2.cp.reactome c2.cp.wikipathways c3.all c3.mir c3.tft
 #     c5.go.bp c2.cp.biocarta.synthetic null
-#   .genes.tsv (panel gene universe)  .sets.tsv (one row per set)  SHA256SUMS
+#   .genes.tsv (panel gene universe)  .sets.tsv (one row per set)  .NOTICE.txt (CC BY 4.0
+#   attribution)  SHA256SUMS
 set -euo pipefail
 export LC_ALL=C
 
@@ -94,6 +95,24 @@ build() {
     if cut -f1 "${out}"/*.gmt | grep -E '^(KEGG_|ST_)|^BIOCARTA_' | grep -v '^BIOCARTA_NFTK_SYNTH_' | grep -q .; then
         log "restricted gene set (KEGG/BioCarta/STKE) in output"; exit 1
     fi
+    # CC BY 4.0 attribution travels with the release assets
+    cat > "${out}/${P}.NOTICE.txt" <<EOF
+${P}: a subset of the Molecular Signatures Database (MSigDB) v${MSIGDB_VERSION}
+(${MSIGDB_URL}/), cut down to gene sets that touch the pmbb-nf-toolkit region panel,
+for pipeline tests. Gene sets named NFTK_NULL_* and BIOCARTA_NFTK_SYNTH_* are synthetic
+and contain no MSigDB, KEGG or BioCarta content.
+
+MSigDB is copyright (c) 2004-2025 Broad Institute, Inc., Massachusetts Institute of
+Technology, and Regents of the University of California, and is distributed under the
+Creative Commons Attribution 4.0 International License
+(https://creativecommons.org/licenses/by/4.0/). Licence terms:
+https://www.gsea-msigdb.org/gsea/msigdb_license_terms.jsp
+Changes: gene sets selected (see ${P}.sets.tsv); set contents unchanged; MAGMA set-annot
+format added. KEGG and BioCarta derived sets were not used.
+
+Cite: Subramanian et al. 2005, PNAS 102:15545-15550; Liberzon et al. 2011,
+Bioinformatics 27:1739-1740; Liberzon et al. 2015, Cell Systems 1:417-425.
+EOF
     (cd "${out}" && find . -type f ! -name SHA256SUMS -printf '%P\n' | sort | xargs -d '\n' sha256sum) > "${out}/SHA256SUMS"
 }
 
