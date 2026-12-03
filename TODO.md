@@ -35,6 +35,8 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 - [ ] Follow-up in post-GWAS `ldsc_family` (not this repo): replace the stale LPC `hapmap3_bed` path in config.yaml and tests/test_config.py with `ref_hapmap3_b38_panel.range.txt` from `ref-hapmap3-b38-v1` (plink2 `--extract range` is 1-based; the .bed is 0-based, use it only with `--extract bed0`).
 - [ ] Follow-up in the workbench VEP pipeline (not this repo): point the `fastas/Homo_sapiens_assembly38_nochr.fasta` (`--fasta`) param at `ref_grch38_panel.fa.gz` (+ .fai/.gzi) from `ref-grch38-fasta-v1`. It is chr-prefixed, and VEP 113 resolves names with and without chr.
 - [ ] Note for whoever ports the legacy `Test_Data/simulate_gwas_sumstats.py`: it reads BED column 2 as POS. With the standard BED, use column 3 (or `.range.txt` column 2).
+- [x] Build plan step 8: REF_PRSCSX_LD_PANELS is `instructions only` (`datasets/ref-prscsx-ld-panels/` DOWNLOAD.md + PROVENANCE.md); CI stand-in `core-1kg-hg38-panel-prscsx-ld` (CORE_1KG_HG38_PANEL_PRSCSX_LD), PRS-CSx 1kg layout built from the core 1000G genotypes, release `core-1kg-hg38-panel-prscsx-ld-v1` (2026-12-02; D11 in `docs/DECISIONS.md`).
+- [ ] Follow-up in the PRScsx pipeline repo (not this repo): (1) point CI `ld_directory` at `core-1kg-hg38-panel-prscsx-ld-v1` with `ld_panel_type=1kg`, downloading `snpinfo_mult_1kg_hm3` + `ldblk_1kg_{eur,afr,eas}.tar.gz`, and use `--chrom` with the region chromosomes (e.g. 1,19) for a fast run; (2) remove the 669 MB of real 1KG chr21-22 hdf5 from `test_data` (a history rewrite needs the owner's OK); (3) test sumstats should cover the 22,232 stand-in SNPs that are in the container b37/b38 map; (4) pin the PRScsx clone in the Dockerfile (e.g. commit bdf5f30e5e5e9aa9f357ec31b4d0eca7d155e9a8, which the stand-in was tested with).
 - [x] `build-dataset` workflow: builds one dataset on a runner, checks `SHA256SUMS`, optionally publishes the release (2026-12-02).
 - [ ] Optional: a scheduled run of `build-dataset` over all datasets, so that the recipes keep working.
 - [ ] Optional: a CI job that runs `inventory/src/build.py` and the overhaul scrub check on every push.
@@ -44,11 +46,12 @@ The list of datasets to build is [`inventory/datasets.csv`](inventory/datasets.c
 - [ ] Check every `PROVENANCE.md` and every release asset: public sources only, nothing PMBB-derived.
 - [ ] `inventory/usage.csv` names repos that are not published (`achilles-tendinopathy-post-gwas`, `predixcan-pmbbv4`). Decide whether those names can be public, or replace them with generic labels.
 - [ ] Run the overhaul scrub check over the whole repo.
+- [ ] Review `datasets/ref-prscsx-ld-panels/PROVENANCE.md` and `datasets/core-1kg-hg38-panel-prscsx-ld/PROVENANCE.md`.
 
 ## Open decisions
 
 - [x] Small-dataset limit: 50 MB total per in-repo dataset (decided 2026-12-01; inventory README and overhaul plan updated).
 - [ ] VEP cache licence and redistribution terms for a cut-down cache.
-- [ ] PRS-CSx LD panels: redistribution terms are unstated. Ask the authors or fetch from the Broad mirror.
+- [x] PRS-CSx LD panels: redistribution terms are unstated, so `instructions only` with our own 1000G-built CI stand-in (D11, 2026-12-02). Optional: ask the PRS-CS(x) authors whether the 1KG panels may be redistributed; if yes, a GRCh37 slice could become a new release.
 - [ ] PGS Catalog score licences: pick a score with a permissive licence.
 - [ ] Phecode definitions (PhecodeX has no licence): keep toy CSVs until it is clarified.

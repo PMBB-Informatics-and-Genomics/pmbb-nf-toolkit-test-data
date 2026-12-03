@@ -27,7 +27,7 @@ rows = [
 ("ExWAS_Meta_Analysis", WB, "MERGE_GROUP_FILES", "group_file_prefixes", "SYN_SAIGE_GROUP_FILES", E, TI, "Untested; no config sets it"),
 # ---------------- PRScsx
 ("PRScsx", WB, "make_pgs_input_and_bim/prscsx", "input_descriptor_table_filename (sumstats)", "SYN_GWAS_SUMSTATS_HM3", R, TI, "AFR/EAS/EUR x 4 phenos; panel chromosomes 1,2,10,19,22"),
-("PRScsx", WB, "prscsx", "ld_directory (ld_panel_type=1kg)", "REF_PRSCSX_LD_PANELS", R, RF, "Currently 669 MB of real chr21-22 hdf5 committed without LFS; shrink to chr22"),
+("PRScsx", WB, "prscsx", "ld_directory (ld_panel_type=1kg)", "CORE_1KG_HG38_PANEL_PRSCSX_LD", R, RF, "CI stand-in in the upstream 1kg layout (release core-1kg-hg38-panel-prscsx-ld-v1); real panels: REF_PRSCSX_LD_PANELS DOWNLOAD.md. Replaces the 669 MB of real chr21-22 hdf5 committed in the pipeline repo"),
 ("PRScsx", WB, "prscsx", "ld_directory (ld_panel_type=ukbb)", "REF_PRSCSX_LD_PANELS", E, RF, "UKBB panel variant; untested"),
 ("PRScsx", WB, "make_pgs_input_and_bim/cat_pgs_outputs", "/app/snpinfo_mult_{1kg,ukbb}_hm3_map_b37_b38", "REF_PRSCSX_SNPINFO_B37_B38_MAP", R, RF, "Baked into container; committed in PRScsx/docker/"),
 ("PRScsx", WB, "make_pgs_violinplots", "validation genotypes (stitching)", "CORE_1KG_HG38_PANEL_GENO", E, TI, "Only when gwas_meta_workflow_stitching/ancestry_cohort_map used"),

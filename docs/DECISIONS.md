@@ -259,3 +259,27 @@ ClinVar **2026-11-22** (`vcf_GRCh38/archive_2.0/2026/clinvar_20261122.vcf.gz`: t
 - `hm3_no_MHC` is not shipped separately: the panel has no chr6, so it would equal `.snplist`.
 
 **Numbers:** R1 1,586; R2 2,799; R3 2,741; R4 919; R5 1,742; R6 1,605; R7 1,580; chr22 47,553. 53,173 match a `core-1kg-hg38-panel-geno-v1` variant by ID; `--extract range --snps-only` selects 53,224. Byte-identical rebuilds.
+
+## D11 — PRS-CSx LD panels: real panels instructions only; CI uses our own 1000G-built panel (2026-12-02, agent, BUILD_PLAN step 8)
+
+**Decision:** `REF_PRSCSX_LD_PANELS` (the authors' 1KG/UKBB panels) becomes `storage = instructions only`. `datasets/ref-prscsx-ld-panels/` holds `DOWNLOAD.md` + `PROVENANCE.md` and no data. CI uses a new dataset, **`CORE_1KG_HG38_PANEL_PRSCSX_LD`** (`datasets/core-1kg-hg38-panel-prscsx-ld/`, release `core-1kg-hg38-panel-prscsx-ld-v1`). It is an LD reference in the exact PRS-CSx "1kg" layout, computed here from the core 1000G 30x genotypes.
+
+**Options considered:** (a) slice the upstream 1KG panels to the region panel, EUR + AFR, and publish them. (b) Instructions only with a purely synthetic stand-in (random LD with the right headers). (c) Instructions only, plus a stand-in built from open 1000G genotypes in the same format.
+
+**Why (c):**
+- The PRScsx repo's MIT licence covers "the Software and associated documentation files". The panels are hosted outside the repo (Dropbox, Broad personal pages) with no stated licence, and the UKBB panels are derived from UK Biobank (approved-access) data. An unclear licence means instructions only (BUILD_PLAN), which rules out (a).
+- The upstream panels are also GRCh37 and spread over the whole genome, so a slice would not line up with the GRCh38 region panel without liftover.
+- A purely synthetic stand-in (b) gives fake LD. Building from 1000G costs about 20 s and gives real LD that matches the core fixture, its samples and the panel.
+
+**Choices for the stand-in:**
+- **SNPs:** HapMap 3.3 hg38 biallelic PASS rsID SNPs in R1–R7 or at chr22 backbone positions, matched to core-fixture variants by chr:pos:ref:alt. Duplicated positions or rsIDs are dropped. Result: 53,164 SNPs (chr1 1,531; chr2 2,702; chr10 2,656; chr19 2,508; chr22 43,767). 22,232 of these rsIDs are in the PRScsx pipeline's container b37/b38 map.
+- **Populations:** all 5 superpopulations, not only EUR + AFR. Each population is its own tarball, so CI downloads only what it uses, and the pipeline's existing test descriptor uses AFR/EAS/EUR. Per population, a SNP is included at MAC ≥ 2 of 200 alleles (MAF ≥ 0.01). Otherwise FRQ = FLP = 0, as upstream.
+- **Alleles:** mult A1/A2 = ALT/REF and FRQ = ALT frequency. Each population's A1 is its minor allele, and FLP = ±1, so PRS-CSx's flip step gets exercised.
+- **LD blocks:** 50–100 consecutive SNPs within each region or backbone stretch, cut at the largest 1000G INFO/CM gap. Shared across populations, 700 blocks in total. With 100–200-SNP blocks the release was 143 MB; 50–100 halves it to 81 MB. We don't use LDetect blocks (hg19, licence not checked).
+- **Values and files:** r is computed exactly from integer cross-products, rounded to 6 decimals; it matches plink2 --r-unphased. HDF5 is float64 with gzip, `track_times=False`. The per-population layout is shipped as a deterministic tar + bgzip, because release assets are flat.
+- **Coordinates:** BP is GRCh38 (repo convention; upstream is GRCh37). CHR is a bare integer because PRS-CSx parses it with int(); this is a format-required exception to the `chr` prefix rule.
+- **New tool:** h5py=3.15.1 (hdf5 1.14.6) added to the env; byte identity depends on the HDF5 version.
+
+**Result:** 81 MB total (afr 21.7, amr 17.4, eas 10.5, eur 13.2, sas 14.0, snpinfo_mult 4.4 MB). Rebuilds are byte-identical, and `--verify` passes.
+
+PRS-CSx (commit bdf5f30) ran with `--pop=EUR,AFR --meta=True` on chr1/19/22 and wrote posterior effects. chr22 takes about 3 min per 200 MCMC iterations, so fast CI should use `--chrom=1,19`.

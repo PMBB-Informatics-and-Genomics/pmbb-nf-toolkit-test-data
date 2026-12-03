@@ -14,3 +14,5 @@ dependencies:
   - bgenix       # .bgi index for BGEN files (conda-forge)
   - curl
   - gh
+  - h5py=3.15.1   # PRS-CSx LD hdf5 (core-1kg-hg38-panel-prscsx-ld); byte identity depends on the HDF5 version
+  - hdf5=1.14.6

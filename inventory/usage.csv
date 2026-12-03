@@ -13,7 +13,7 @@ ExWAS_Meta_Analysis,geno_pheno_workbench,munge_*/do_*_tests,"{c}/Sumstats/{c}.{p
 ExWAS_Meta_Analysis,geno_pheno_workbench,do_regions_tests,gene_location_file,REF_ENSEMBL_GENE_COORDS,required,reference,Test uses 100-gene subset test_data_gene_loc.txt from Ensembl 111
 ExWAS_Meta_Analysis,geno_pheno_workbench,MERGE_GROUP_FILES,group_file_prefixes,SYN_SAIGE_GROUP_FILES,optional-edge-case,test input,Untested; no config sets it
 PRScsx,geno_pheno_workbench,make_pgs_input_and_bim/prscsx,input_descriptor_table_filename (sumstats),SYN_GWAS_SUMSTATS_HM3,required,test input,"AFR/EAS/EUR x 4 phenos; panel chromosomes 1,2,10,19,22"
-PRScsx,geno_pheno_workbench,prscsx,ld_directory (ld_panel_type=1kg),REF_PRSCSX_LD_PANELS,required,reference,Currently 669 MB of real chr21-22 hdf5 committed without LFS; shrink to chr22
+PRScsx,geno_pheno_workbench,prscsx,ld_directory (ld_panel_type=1kg),CORE_1KG_HG38_PANEL_PRSCSX_LD,required,reference,CI stand-in in the upstream 1kg layout (release core-1kg-hg38-panel-prscsx-ld-v1); real panels: REF_PRSCSX_LD_PANELS DOWNLOAD.md. Replaces the 669 MB of real chr21-22 hdf5 committed in the pipeline repo
 PRScsx,geno_pheno_workbench,prscsx,ld_directory (ld_panel_type=ukbb),REF_PRSCSX_LD_PANELS,optional-edge-case,reference,UKBB panel variant; untested
 PRScsx,geno_pheno_workbench,make_pgs_input_and_bim/cat_pgs_outputs,"/app/snpinfo_mult_{1kg,ukbb}_hm3_map_b37_b38",REF_PRSCSX_SNPINFO_B37_B38_MAP,required,reference,Baked into container; committed in PRScsx/docker/
 PRScsx,geno_pheno_workbench,make_pgs_violinplots,validation genotypes (stitching),CORE_1KG_HG38_PANEL_GENO,optional-edge-case,test input,Only when gwas_meta_workflow_stitching/ancestry_cohort_map used
