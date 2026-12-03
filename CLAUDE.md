@@ -24,7 +24,7 @@ The repo is private for now and goes public in Phase 2, before pipeline CI fetch
 - `README.md` - purpose, layout, naming, CI usage snippet, how to add a dataset
 - `TODO.md` - repo setup, pre-public checklist, open licence decisions
 - `inventory/` - test data inventory (backlog for this repo)
-  - `datasets.csv` - one row per dataset (51); build rows with `storage = shared test-data repo release asset`; `instructions only` rows get `DOWNLOAD.md` + `PROVENANCE.md` here, no data
+  - `datasets.csv` - one row per dataset (52); build rows with `storage = shared test-data repo release asset`; `instructions only` rows get `DOWNLOAD.md` + `PROVENANCE.md` here, no data
   - `usage.csv` - one row per pipeline × module × param × dataset (125)
   - `src/build.py`, `src/datasets_rows.py`, `src/usage_rows.py` - source of truth for the CSVs
 - `datasets/<name>/` - one folder per dataset; `<name>` = `dataset_id` lower-cased with hyphens (`CORE_1KG_HG38_CHR22_GENO` → `core-1kg-hg38-chr22-geno`)
