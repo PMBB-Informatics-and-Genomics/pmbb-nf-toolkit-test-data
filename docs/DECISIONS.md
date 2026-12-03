@@ -283,3 +283,17 @@ ClinVar **2026-11-22** (`vcf_GRCh38/archive_2.0/2026/clinvar_20261122.vcf.gz`: t
 **Result:** 81 MB total (afr 21.7, amr 17.4, eas 10.5, eur 13.2, sas 14.0, snpinfo_mult 4.4 MB). Rebuilds are byte-identical, and `--verify` passes.
 
 PRS-CSx (commit bdf5f30) ran with `--pop=EUR,AFR --meta=True` on chr1/19/22 and wrote posterior effects. chr22 takes about 3 min per 200 MCMC iterations, so fast CI should use `--chrom=1,19`.
+
+## D12 — GTEx v8 PredictDB models: MASHR eQTL + sQTL, 3 tissues, whole models inside R1–R7 (2026-12-02, agent, BUILD_PLAN step 9)
+
+**Decision:** `datasets/ref-gtex-predictdb-models/build.sh` builds release `ref-gtex-predictdb-models-v1`. It contains one tarball, `gtex_v8_mashr_panel.tar.gz`, in the upstream layout: `eqtl/mashr/mashr_<T>.{db,txt.gz}`, `sqtl/mashr/mashr_<T>.{db,txt.gz}`, the two S-MultiXcan covariances and the upstream README. T = Whole_Blood, Liver, Adipose_Subcutaneous. A manifest ships alongside. The source is Zenodo 10.5281/zenodo.3518299 (v1, 2019-10-24, **CC BY 4.0**; predictdb.org links to it and gives the same licence). Each file's size and md5 are pinned from the Zenodo record.
+
+**Choices and why:**
+- **MASHR only, not elastic net.** The post-GWAS twas_swas module plans MASHR eQTL + sQTL + covariances. The PrediXcan pipeline uses elastic net, but only needs a real-format check, and the elastic-net `.db` schema is the same (weights/extra). Elastic-net covariances are 10 + 8.9 GB, against 0.98 GB for everything MASHR.
+- **eQTL and sQTL both,** because twas_swas lists sQTL as required. The cost is small after filtering.
+- **3 tissues:** Whole_Blood (the most-used PrediXcan tissue), Liver (lipid anchors: PCSK9, APOB, LDLR, APOE, PNPLA3) and Adipose_Subcutaneous (T2D/TCF7L2, lipids). The inventory asked for 1–3.
+- **Gene selection.** Keep a gene or intron only if **all** its weights lie in `regions.bed`, which keeps whole upstream models; partial models would give wrong predictions and wrong `n.snps.in.model`. Options considered: keep any gene with ≥ 1 weight in the panel and truncate it; also use backbone positions. MASHR models are small cis models and nearly all panel genes are fully inside: only 1 Whole_Blood gene was lost. The backbone is not used, because the anchor genes are in R1–R7 and the backbone holds only HapMap3 SNPs.
+- **S-MultiXcan covariances:** keep rows for genes kept in any chosen tissue whose two variants are both in R1–R7.
+- **Format fidelity:** fresh sqlite db with the upstream CREATE TABLE/INDEX statements, sorted rows, VACUUM. Covariance rows keep the upstream order. Byte-identical rebuilds, and the manifest also carries content hashes of the decompressed covariance files.
+- **D1.6 follow-up confirmed with real models:** real MASHR eQTL models (Whole_Blood + Brain_Hypothalamus) have genes in **all 7 regions**: R1 2, R2 11, R3 10, R4 30, R5 57, R6 13, R7 13. The full 49-tissue census is written to the manifest at build time. Whole_Blood: 111 genes / 194 weights in the panel; 192/194 weights match core fixture variants.
+- **Download route:** Zenodo returns HTTP 403 ("unusual traffic") to the local build network. `build.sh` fetches only from the official Zenodo URLs with md5 checks, and the dataset is built on a GitHub runner with the `build-dataset` workflow. I tried an Internet Archive copy of the Zenodo URLs as a fallback; the permission system blocked it, so build.sh does not use it.
