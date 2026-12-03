@@ -11,7 +11,7 @@ This is the inventory of every test input and external reference dataset that ou
 | File | Grain | Notion target |
 |---|---|---|
 | `datasets.csv` | One row per distinct dataset (the "database of databases"). 52 rows. | DB **Test & Reference Data** |
-| `usage.csv` | One row per pipeline × module × param × dataset. 125 rows. | DB **Data Usage**, related to the datasets DB on `dataset_id` |
+| `usage.csv` | One row per pipeline × module × param × dataset. 129 rows. | DB **Data Usage**, related to the datasets DB on `dataset_id` |
 
 `pipelines`, `n_pipelines` and `n_usages` in `datasets.csv` are computed from `usage.csv`. Edit `usage.csv` first and recompute; don't edit those three columns by hand.
 

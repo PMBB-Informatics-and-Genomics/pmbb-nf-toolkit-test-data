@@ -88,6 +88,10 @@ PrediXcan,pmbb-nf-toolkit-predixcan,AUDIT_BOUNDARIES/PREDICT,models (real format
 PrediXcan,pmbb-nf-toolkit-predixcan,PREDICT,vcf_prefix (real coords),CORE_1KG_HG38_PANEL_GENO,optional,test input,Optional: 1KG chr22 dosage VCF + real model DB
 PrediXcan,pmbb-nf-toolkit-predixcan,all,"tissues, chromosome_chunk_list",SYN_PREDIXCAN_FIXTURE,required,test input,"tissue_list.txt, chunk_list.txt"
 PrediXcan,pmbb-nf-toolkit-predixcan,STATUS/audit,expected_split_genes.csv,SYN_PREDIXCAN_FIXTURE,required,expected output,Hand-specified truth
+GRS,pmbb-nf-toolkit-grs,get_coeffs_from_sumstats,scores.<name>.sum_file,CORE_SIM_SUMSTATS_PANEL,required,test input,"Var ID, effect allele, effect columns; output is a weights file for Plink2_Score"
+GRS,pmbb-nf-toolkit-grs,get_coeffs_from_sumstats,scores.<name>.snp_file,CORE_SIM_SUMSTATS_PANEL,required,test input,SNP list = planted-signal IDs from the same fixture (derive in the test)
+GWAS_Catalog_Lookup,pmbb-nf-toolkit-gwas-catalog-lookup,split_gwas_catalog_rows,gwas_catalog,REF_GWAS_CATALOG,required,reference,"Legacy reads an hg37 BED; the published subset is the GRCh38 TSV, so the lookup must accept it"
+GWAS_Catalog_Lookup,pmbb-nf-toolkit-gwas-catalog-lookup,lookup_clumps_in_catalog,analysis.<name>.clump/snp,CORE_SIM_SUMSTATS_PANEL,required,test input,Clumps made by Plink_Clump on the fixture; trait_map and Open Targets inputs not scoped yet
 sumstats_munging,pmbb-nf-toolkit-sumstats-munging,run_munge.py,manifest.csv file,SYN_GWAMA_META_OUTPUT,required,test input,Prod = AoU+PMBB+UKBB GWAMA meta (PMBB-derived). Make by running GWAMA_META on SYN_GWAS_SUMSTATS_HM3
 locus_definition,pmbb-nf-toolkit-locus-definition,run_clump.py,manifest file (munged sumstats),CORE_SIM_SUMSTATS_PANEL,required,test input,"Standard schema CHR,POS,SNP,A1,A2,BETA,SE,P,EAF; planted signals"
 locus_definition,pmbb-nf-toolkit-locus-definition,run_clump.py,ld_reference.1kg_dir + ref_suffix,REF_1KG_HG38_PLINK,required,reference,Per-ancestry {anc}.chr{N}.snp.biallelic.dedup; CI uses CORE_1KG_HG38_PANEL_GENO

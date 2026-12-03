@@ -14,6 +14,8 @@ REPO = {
     "Plink2_Score": "pmbb-nf-toolkit-plink2-score",
     "Plink_Clump": "pmbb-nf-toolkit-plink-clump",
     "VEP": "pmbb-nf-toolkit-vep",
+    "GRS": "pmbb-nf-toolkit-grs",
+    "GWAS_Catalog_Lookup": "pmbb-nf-toolkit-gwas-catalog-lookup",
     "sumstats_munging": "pmbb-nf-toolkit-sumstats-munging",
     "locus_definition": "pmbb-nf-toolkit-locus-definition",
     "ldsc": "pmbb-nf-toolkit-ldsc",
@@ -131,6 +133,11 @@ rows = [
 ("PrediXcan", PX, "PREDICT", "vcf_prefix (real coords)", "CORE_1KG_HG38_PANEL_GENO", O, TI, "Optional: 1KG chr22 dosage VCF + real model DB"),
 ("PrediXcan", PX, "all", "tissues, chromosome_chunk_list", "SYN_PREDIXCAN_FIXTURE", R, TI, "tissue_list.txt, chunk_list.txt"),
 ("PrediXcan", PX, "STATUS/audit", "expected_split_genes.csv", "SYN_PREDIXCAN_FIXTURE", R, EO, "Hand-specified truth"),
+# ---------------- supporting tools (overhaul Phase 3b; repo names provisional: pipeline vs shared module undecided)
+("GRS", WB, "get_coeffs_from_sumstats", "scores.<name>.sum_file", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Var ID, effect allele, effect columns; output is a weights file for Plink2_Score"),
+("GRS", WB, "get_coeffs_from_sumstats", "scores.<name>.snp_file", "CORE_SIM_SUMSTATS_PANEL", R, TI, "SNP list = planted-signal IDs from the same fixture (derive in the test)"),
+("GWAS_Catalog_Lookup", WB, "split_gwas_catalog_rows", "gwas_catalog", "REF_GWAS_CATALOG", R, RF, "Legacy reads an hg37 BED; the published subset is the GRCh38 TSV, so the lookup must accept it"),
+("GWAS_Catalog_Lookup", WB, "lookup_clumps_in_catalog", "analysis.<name>.clump/snp", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Clumps made by Plink_Clump on the fixture; trait_map and Open Targets inputs not scoped yet"),
 # ---------------- post-GWAS
 ("sumstats_munging", PG, "run_munge.py", "manifest.csv file", "SYN_GWAMA_META_OUTPUT", R, TI, "Prod = AoU+PMBB+UKBB GWAMA meta (PMBB-derived). Make by running GWAMA_META on SYN_GWAS_SUMSTATS_HM3"),
 ("locus_definition", PG, "run_clump.py", "manifest file (munged sumstats)", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Standard schema CHR,POS,SNP,A1,A2,BETA,SE,P,EAF; planted signals"),
