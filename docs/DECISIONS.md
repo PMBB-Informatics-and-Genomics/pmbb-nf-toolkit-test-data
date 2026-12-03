@@ -356,3 +356,28 @@ PRS-CSx (commit bdf5f30) ran with `--pop=EUR,AFR --meta=True` on chr1/19/22 and 
 - CADD `--remote` run twice: every output file byte-identical. A third run with `--verify` matched the committed CONTENT_SHA256.
 - dbNSFP and SpliceAI build.sh were tested on fabricated files in the provider layouts (zip with gzip members, VEP-ready tsv, SpliceAI VCF, `--sites`). Row counts matched the expected 479, and two runs were byte-identical.
 - All three build.sh pass shellcheck.
+
+## D20 — REF_VEP_LOFTEE: data from Ensembl 113, synthetic PhyloCSF, one release (2026-12-02, agent, BUILD_PLAN step 9)
+
+**Decision:** publish one release, `ref-vep-loftee-v1` (75 MB). It holds the GERP bigWig, the ancestral FASTA (+fai/gzi), `loftee.sql` and the LOFTEE plugin tarball, all sliced to R1–R7.
+
+**Sources:**
+- GERP and the ancestral sequence come from the **Ensembl 113 FTP**, not LOFTEE's personal-web-space copies. Ensembl data has a clear no-restrictions licence, and release 113 matches the VEP cache.
+- The plugin code is `konradjk/loftee` branch `grch38`, commit `a46b502`. Its licence is **Apache-2.0**; the inventory said MIT, which was wrong.
+
+**PhyloCSF is synthetic:**
+- The real GRCh38 `loftee.sql.gz` has no stated licence, and the repo's Apache-2.0 covers only the code. So it is treated as non-redistributable.
+- The release ships a stand-in with LOFTEE's exact schema. It keeps the real Ensembl 113 coding-exon coordinates (6,530 rows / 888 transcripts / 161 genes) and takes its scores from a seeded hash. About 15% of exons get a negative annotated-frame score, so both the PHYLOCSF_WEAK and PHYLOCSF_UNLIKELY_ORF flags appear.
+- PhyloCSF only feeds LOFTEE flags and info fields, never HC/LC or LoF_filter, so tests lose nothing.
+- `DOWNLOAD.md` links the real file. `build.sh --real-phylocsf <loftee.sql.gz>` makes a local-only real slice in tmp/.
+- Compared with the real file over the same transcripts: the real one has 5,549 rows covering 783 of the 888 transcripts, and 5,381 of 5,535 shared keys have identical coordinates.
+
+**Shapes:**
+- **GERP:** the remote 12.6 GB bigWig is read only over R1–R7 by HTTP range requests, so it is never downloaded whole. Contigs keep **bare** names, because LOFTEE looks GERP up by the transcript `seq_region_name`, which is bare with the Ensembl cache. Duplicating the contigs under chr names would double the 62 MB file.
+- **Ancestral FASTA:** full-length contigs (so `samtools faidx` coordinates are genomic), set to N outside R1–R7. Each contig appears under both `22` and `chr22`, which costs almost nothing after bgzip. This answers the inventory question: a full-length N-padded file works.
+- **Integrity checks:** the ancestral tarball and the GTF are checked against Ensembl's BSD `sum` and a pinned sha256. The GERP slice is pinned by the manifest content hash and SHA256SUMS.
+
+**Checks:**
+- **VEP 113:** `check_vep.sh` runs ensembl-vep release_113.4 (pinned by digest) offline with the `ref-vep-cache` panel cache and `ref-grch38-fasta`, on 1,634 core-fixture variants near CDS. Results: 62 LoF rows (HC 51, LC 11); GERP_DIST non-zero 41/46; ANN_ORF and PhyloCSF flags present; ancestral allele found 12,701/12,933, plus one ANC_ALLELE filter. All checks PASS.
+- **samtools in the VEP container:** the official VEP image has **no samtools**, so LOFTEE's ancestral check is silently skipped there. The check mounts one in. Pipelines using LOFTEE need samtools in their VEP container.
+- **Determinism:** three builds were byte-identical (`--verify` passes).

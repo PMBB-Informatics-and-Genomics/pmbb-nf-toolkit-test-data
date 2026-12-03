@@ -35,8 +35,10 @@ E="https://ftp.ensembl.org/pub/release-113"
 GERP_URL="${E}/compara/conservation_scores/91_mammals.gerp_conservation_score/gerp_conservation_scores.homo_sapiens.GRCh38.bw"
 ANC_URL="${E}/fasta/ancestral_alleles/homo_sapiens_ancestor_GRCh38.tar.gz"
 ANC_SUM="03961 841974"     # BSD `sum` from ${E}/fasta/ancestral_alleles/CHECKSUMS
+ANC_SHA256="0cf6ba15f27ad01b612ecd9af3c7c71c44e15eb0ac6a6a257700c08104c7f826"
 GTF_URL="${E}/gtf/homo_sapiens/Homo_sapiens.GRCh38.113.gtf.gz"
 GTF_SUM="44004 62639"      # BSD `sum` from ${E}/gtf/homo_sapiens/CHECKSUMS
+GTF_SHA256="62f1709b40e083ce9d4cdc64a86b5ffec2c5d5371434bb7095c74dc89079c466"
 LOFTEE_REPO="https://github.com/konradjk/loftee.git"
 LOFTEE_COMMIT="a46b502a68c812c8ae0c5a5721c0603fe81cae8d"   # head of branch grch38 (2022-02-24)
 # GRCh38 lengths of the panel chromosomes (bare Ensembl names)
@@ -56,10 +58,11 @@ fetch() {  # fetch URL DEST: download once into the cache
     mv "${dest}.part" "${dest}"
 }
 
-check_sum() {  # check_sum FILE "SUM BLOCKS"
+check_sum() {  # check_sum FILE "SUM BLOCKS" SHA256 (Ensembl publishes BSD sums; sha256 pinned by us)
     local got
     got="$(sum "$1" | awk '{print $1, $2}')"
     [[ "${got}" == "$2" ]] || { log "checksum mismatch for $1: ${got} != $2"; exit 1; }
+    echo "$3  $1" | sha256sum -c --quiet - || { log "sha256 mismatch for $1"; exit 1; }
 }
 
 ensure_inputs() {
@@ -71,12 +74,12 @@ ensure_inputs() {
         GTF="${CACHE}/Homo_sapiens.GRCh38.113.gtf.gz"
         fetch "${GTF_URL}" "${GTF}"
     fi
-    check_sum "${GTF}" "${GTF_SUM}"
+    check_sum "${GTF}" "${GTF_SUM}" "${GTF_SHA256}"
 
     # Ensembl 113 ancestral sequence (822 MB tarball, fetched once; per-chromosome FASTA inside).
     ANC_TAR="${CACHE}/homo_sapiens_ancestor_GRCh38.tar.gz"
     fetch "${ANC_URL}" "${ANC_TAR}"
-    check_sum "${ANC_TAR}" "${ANC_SUM}"
+    check_sum "${ANC_TAR}" "${ANC_SUM}" "${ANC_SHA256}"
 
     # GERP: remote bigWig (12 GB) read by range requests, one bedGraph per region, cached.
     local chrom start end id

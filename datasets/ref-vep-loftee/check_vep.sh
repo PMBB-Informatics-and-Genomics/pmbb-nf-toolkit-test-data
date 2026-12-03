@@ -19,7 +19,7 @@ export LC_ALL=C
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DATASETS="$(cd "${HERE}/.." && pwd)"
 COMMON="${DATASETS}/_common"
-IMAGE="ensemblorg/ensembl-vep:release_113.0"
+IMAGE="ensemblorg/ensembl-vep:release_113.4@sha256:d46fbc66e5ee1c90184d0ea7c692c76984bd9a0c7607ae83d5f3cbdfcc95767a"
 GENO_VCF="${DATASETS}/core-1kg-hg38-panel-geno/out/core_1kg_hg38_panel.vcf.gz"
 FASTA="${DATASETS}/ref-grch38-fasta/out/ref_grch38_panel.fa.gz"
 GTF="${COMMON}/cache/panel/Homo_sapiens.GRCh38.113.gtf.gz"
@@ -92,6 +92,6 @@ log "VEP 113 + LOFTEE (${source_desc})"
 run_vep loftee.tsv
 
 python3 -I "${HERE}/scripts/summarise_vep.py" "${w}/vep/loftee.tsv" "${n_in}" "${source_desc}" \
-    "$(docker image inspect "${IMAGE}" --format '{{index .RepoDigests 0}}')" \
+    "${IMAGE}" \
     "$(cut -f2 "${HERE}/manifest.tsv" | sed -n 2p)" > "${HERE}/vep_check.md"
 cat "${HERE}/vep_check.md"

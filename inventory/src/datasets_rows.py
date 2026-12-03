@@ -249,12 +249,12 @@ d(dataset_id="REF_VEP_GNOMAD_EXOMES", name="gnomAD v4 exomes (gnomADc tabbed)",
 d(dataset_id="REF_VEP_LOFTEE", name="LOFTEE GRCh38 data (human_ancestor, GERP bigWig, loftee.sql)",
   description="LoF plugin code (GRCh38 branch) plus human_ancestor.fa.gz(+fai,gzi), gerp_conservation_scores.homo_sapiens.GRCh38.bw, loftee.sql (PhyloCSF)",
   data_category="variant annotation DB/cache", file_formats="fa.gz; bigWig; sqlite", genome_build="GRCh38", ancestries="n/a",
-  current_status="exists only on LPC", current_location="LPC (path in the private site repo)",
-  strategy="public subset", source_url="https://personal.broadinstitute.org/konradk/loftee_data/GRCh38/; https://github.com/konradjk/loftee (grch38 branch)",
-  license="MIT code; Ensembl-derived data (open)", redistributable="yes", full_size_approx="GERP bw 12.6 GB; human_ancestor 885 MB; loftee.sql.gz 30 MB", test_size_approx="region slices ~1-15 MB + loftee.sql 30 MB",
+  current_status="exists in repo", current_location="release ref-vep-loftee-v1",
+  strategy="public subset", source_url="https://ftp.ensembl.org/pub/release-113/ (compara/conservation_scores/91_mammals.gerp_conservation_score/, fasta/ancestral_alleles/, gtf/homo_sapiens/); https://github.com/konradjk/loftee (grch38 branch, commit a46b502)",
+  license="LOFTEE code Apache-2.0 (not MIT); GERP + ancestral sequence + GTF from Ensembl 113 (no restrictions); real loftee.sql (PhyloCSF) has no stated licence -> not redistributed, synthetic stand-in shipped, DOWNLOAD.md for the real file", redistributable="yes", full_size_approx="GERP bw 12.6 GB; human_ancestor 885 MB; loftee.sql.gz 30 MB", test_size_approx="75 MB total (GERP bw 62.4 MB, human_ancestor.fa.gz 12.1 MB + fai/gzi 0.4 MB, loftee.sql 1.35 MB synthetic, plugin tar.gz 1.6 MB)",
   storage="shared test-data repo release asset", ci_tier="extended",
-  build_recipe="samtools faidx region of human_ancestor; bigWigToBedGraph -chrom=chr22 -start -end, then bedGraphToBigWig; ship loftee.sql whole; pin the LOFTEE commit",
-  feasibility="med", blocker="n", notes="Needed for make_group_files. Test whether LOFTEE tolerates a region-only ancestor FASTA (it may need full contigs: then pad with N)", verified="y")
+  build_recipe="Ensembl 113 GERP bigWig read remotely per region (bigWigToBedGraph -chrom -start -end) -> bedGraphToBigWig; Ensembl 113 ancestral FASTA for chr1/2/10/19/22, N outside R1-R7, full-length contigs under both bare and chr names, bgzip+faidx; loftee.sql rebuilt in LOFTEE schema from Ensembl 113 GTF CDS exons with seeded-hash synthetic PhyloCSF scores; git archive of LOFTEE grch38 a46b502",
+  feasibility="med", blocker="n", notes="Needed for make_group_files. Test whether LOFTEE tolerates a region-only ancestor FASTA (it may need full contigs: then pad with N). Full-length N-padded ancestor contigs used (LOFTEE runs samtools faidx; official VEP image lacks samtools, so the ancestral check is silently skipped unless the container has samtools). GERP bigWig uses bare contig names because LOFTEE queries by transcript seq_region_name (bare with the Ensembl cache). Checked with VEP 113.4 + ref-vep-cache panel cache: 62 LoF rows (HC 51, LC 11), GERP/PhyloCSF/ancestor all read (vep_check.md). PhyloCSF part is synthetic (D20).", verified="y")
 
 d(dataset_id="REF_VEP_SPLICEAI", name="SpliceAI precomputed raw scores (snv, indel) hg38",
   description="spliceai_scores.raw.{snv,indel}.hg38.vcf.gz for the SpliceAI plugin; SpliceAI_pred feeds group files",
