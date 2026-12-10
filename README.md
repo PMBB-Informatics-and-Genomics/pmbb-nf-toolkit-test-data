@@ -73,7 +73,7 @@ Each pipeline lists the dataset it uses in the feasibility entry in its own `tes
 2. Run `build.sh` and check that the output fits runner limits. A standard runner has about 14 GB of free disk and a 6 h job limit. CI `core` tests should use far less.
 3. Write `SHA256SUMS`, then commit.
 4. Publish the release: `gh release create <name>-v1 <files> SHA256SUMS --notes-file datasets/<name>/PROVENANCE.md`.
-5. Update the row in `inventory/src/datasets_rows.py` (`current_status`, `current_location`) and run `python3 inventory/src/build.py`. Run `pre-commit install` once per clone: the hook then runs `build.py` whenever `inventory/` changes and stops the commit until the regenerated CSVs are staged. The `inventory` workflow checks the same thing on every push and PR.
+5. Update the row in `inventory/src/datasets_rows.py` (`current_status`, `current_location`) and run `python3 inventory/src/build.py`. Maintainers: setting up a machine and re-auditing the inventory start from the private `pmbb-nf-toolkit-site` repo. Run `pre-commit install` once per clone: the hook then runs `build.py` whenever `inventory/` changes and stops the commit until the regenerated CSVs are staged. The `inventory` workflow checks the same thing on every push and PR.
 
 The full build plan, including the region panel every dataset is sliced to, is [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md). Decisions are logged in [docs/DECISIONS.md](docs/DECISIONS.md). See [TODO.md](TODO.md) for repo setup and open questions.
 
