@@ -47,9 +47,9 @@ rows = [
 ("GWAMA_META", WB, "munge_sumstats_file/call_gwama", "{cohort}/Sumstats/{cohort}.{pheno}{suffix}", "SYN_GWAS_SUMSTATS_HM3", R, TI, "POP1-3 x 4 phenos (bin/quant_PHENO1/2), panel HapMap3 SNPs on chr1,2,10,19,22, simulated from core fixture LD with known truth"),
 ("GWAMA_META", WB, "BIOFILTER_POSITIONS", "biofilter_loki", "REF_LOKI_DB", E, RF, "test_config_gwama_with_annot currently needs LPC loki.db"),
 # ---------------- ExWAS meta
-("ExWAS_Meta_Analysis", WB, "munge_*/do_*_tests", "{c}/Sumstats/{c}.{p}{regions,singles}_sumstats_suffix", "SYN_EXWAS_SUMSTATS", R, TI, "Simulated, 50 genes per chr21/22"),
-("ExWAS_Meta_Analysis", WB, "do_regions_tests", "gene_location_file", "REF_ENSEMBL_GENE_COORDS", R, RF, "Test uses 100-gene subset test_data_gene_loc.txt from Ensembl 111"),
-("ExWAS_Meta_Analysis", WB, "MERGE_GROUP_FILES", "group_file_prefixes", "SYN_SAIGE_GROUP_FILES", E, TI, "Untested; no config sets it"),
+("ExWAS_Meta_Analysis", WB, "munge_*/do_*_tests", "{c}/Sumstats/{c}.{p}{regions,singles}_sumstats_suffix", "SYN_EXWAS_SUMSTATS", R, TI, "Simulated: 3 cohorts x 2 phenotypes, regions + singles on the 147 SYN_SAIGE_GROUP_FILES genes (core nf-test, 2026-12-09)"),
+("ExWAS_Meta_Analysis", WB, "do_regions_tests", "gene_location_file", "REF_ENSEMBL_GENE_COORDS", R, RF, "ensembl113_grch38_panel.genes.tsv from ref-ensembl-gene-coords-v1 (core nf-test, 2026-12-09)"),
+("ExWAS_Meta_Analysis", WB, "MERGE_GROUP_FILES", "group_file_prefixes", "SYN_SAIGE_GROUP_FILES", R, TI, "syn-saige-group-files-v1, read by URL in the core nf-test (2026-12-09)"),
 # ---------------- PRScsx
 ("PRScsx", WB, "make_pgs_input_and_bim/prscsx", "input_descriptor_table_filename (sumstats)", "SYN_GWAS_SUMSTATS_HM3", R, TI, "AFR/EAS/EUR x 4 phenos; panel chromosomes 1,2,10,19,22"),
 ("PRScsx", WB, "prscsx", "ld_directory (ld_panel_type=1kg)", "CORE_1KG_HG38_PANEL_PRSCSX_LD", R, RF, "CI stand-in in the upstream 1kg layout (release core-1kg-hg38-panel-prscsx-ld-v1); real panels: REF_PRSCSX_LD_PANELS DOWNLOAD.md. Replaces the 669 MB of real chr21-22 hdf5 committed in the pipeline repo"),
