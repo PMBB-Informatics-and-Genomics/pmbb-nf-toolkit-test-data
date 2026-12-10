@@ -7,12 +7,12 @@ PH = "pmbb-nf-toolkit-phenotyping"
 PX = "pmbb-nf-toolkit-predixcan"
 PG = "@pipeline"
 REPO = {
-    "Plink_2.0_GWAS": "pmbb-nf-toolkit-plink-2.0-gwas",
+    "Plink_2.0_GWAS": "pmbb-nf-toolkit-plink2-gwas",
     "GWAMA_META": "pmbb-nf-toolkit-gwama-meta-analysis",
     "ExWAS_Meta_Analysis": "pmbb-nf-toolkit-exwas-meta-analysis",
     "PRScsx": "pmbb-nf-toolkit-prs-csx",
     "Plink2_Score": "pmbb-nf-toolkit-plink2-score",
-    "Plink_Clump": "pmbb-nf-toolkit-plink-clump",
+    "Plink_Clump": "pmbb-nf-toolkit-plink2-clump",
     "VEP": "pmbb-nf-toolkit-vep",
     "GRS": "pmbb-nf-toolkit-grs",
     "GWAS_Catalog_Lookup": "pmbb-nf-toolkit-gwas-catalog-lookup",

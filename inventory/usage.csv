@@ -1,12 +1,12 @@
 pipeline,repo,module,param_or_path,dataset_id,requirement,role,notes
-Plink_2.0_GWAS,pmbb-nf-toolkit-plink-2.0-gwas,call_plink2_logistic/linear,plink_chr_prefix/suffix/flag,SYN_SAIGE_EXTDATA_GENO,required,test input,Current tests: --bfile and --pfile. Fake positions; fine for smoke tests
-Plink_2.0_GWAS,pmbb-nf-toolkit-plink-2.0-gwas,call_plink2_logistic/linear,plink_chr_prefix/suffix/flag,CORE_1KG_HG38_PANEL_GENO,optional,test input,"Proposed real-coordinate fixture so annotation, plots, and chained post-GWAS runs make sense"
-Plink_2.0_GWAS,pmbb-nf-toolkit-plink-2.0-gwas,set_up_cohort/standardize_phenos,data_csv,SYN_SAIGE_EXTDATA_PHENO,required,test input,Production default is PMBB cleaned_test_pheno_covars.csv; never use it in CI
-Plink_2.0_GWAS,pmbb-nf-toolkit-plink-2.0-gwas,set_up_cohort/standardize_phenos,data_csv,CORE_SIM_PHENO_COVAR,optional,test input,Pairs with CORE_1KG_HG38_PANEL_GENO
-Plink_2.0_GWAS,pmbb-nf-toolkit-plink-2.0-gwas,set_up_cohort,cohort_sets,SYN_COHORT_TABLES,required,test input,POP1-3 0/1 columns
-Plink_2.0_GWAS,pmbb-nf-toolkit-plink-2.0-gwas,set_up_cohort,related_list,SYN_COHORT_TABLES,optional,test input,related_samplelist.txt (13 IDs); used only by the bfile test
-Plink_2.0_GWAS,pmbb-nf-toolkit-plink-2.0-gwas,standardize_phenos,sex_specific_pheno_file,REF_SEX_SPECIFIC_CODE_LISTS,optional-edge-case,reference,Untested. Derive the list from the phenotyping community/sex_specific YAMLs
-Plink_2.0_GWAS,pmbb-nf-toolkit-plink-2.0-gwas,BIOFILTER_POSITIONS,biofilter_loki,REF_LOKI_DB,optional-edge-case,reference,Only when annotate=true; untested in committed tests
+Plink_2.0_GWAS,pmbb-nf-toolkit-plink2-gwas,call_plink2_logistic/linear,plink_chr_prefix/suffix/flag,SYN_SAIGE_EXTDATA_GENO,required,test input,Current tests: --bfile and --pfile. Fake positions; fine for smoke tests
+Plink_2.0_GWAS,pmbb-nf-toolkit-plink2-gwas,call_plink2_logistic/linear,plink_chr_prefix/suffix/flag,CORE_1KG_HG38_PANEL_GENO,optional,test input,"Proposed real-coordinate fixture so annotation, plots, and chained post-GWAS runs make sense"
+Plink_2.0_GWAS,pmbb-nf-toolkit-plink2-gwas,set_up_cohort/standardize_phenos,data_csv,SYN_SAIGE_EXTDATA_PHENO,required,test input,Production default is PMBB cleaned_test_pheno_covars.csv; never use it in CI
+Plink_2.0_GWAS,pmbb-nf-toolkit-plink2-gwas,set_up_cohort/standardize_phenos,data_csv,CORE_SIM_PHENO_COVAR,optional,test input,Pairs with CORE_1KG_HG38_PANEL_GENO
+Plink_2.0_GWAS,pmbb-nf-toolkit-plink2-gwas,set_up_cohort,cohort_sets,SYN_COHORT_TABLES,required,test input,POP1-3 0/1 columns
+Plink_2.0_GWAS,pmbb-nf-toolkit-plink2-gwas,set_up_cohort,related_list,SYN_COHORT_TABLES,optional,test input,related_samplelist.txt (13 IDs); used only by the bfile test
+Plink_2.0_GWAS,pmbb-nf-toolkit-plink2-gwas,standardize_phenos,sex_specific_pheno_file,REF_SEX_SPECIFIC_CODE_LISTS,optional-edge-case,reference,Untested. Derive the list from the phenotyping community/sex_specific YAMLs
+Plink_2.0_GWAS,pmbb-nf-toolkit-plink2-gwas,BIOFILTER_POSITIONS,biofilter_loki,REF_LOKI_DB,optional-edge-case,reference,Only when annotate=true; untested in committed tests
 GWAMA_META,pmbb-nf-toolkit-gwama-meta-analysis,munge_sumstats_file/call_gwama,{cohort}/Sumstats/{cohort}.{pheno}{suffix},SYN_GWAS_SUMSTATS_HM3,required,test input,"POP1-3 x 4 phenos (bin/quant_PHENO1/2), panel HapMap3 SNPs on chr1,2,10,19,22, simulated from core fixture LD with known truth"
 GWAMA_META,pmbb-nf-toolkit-gwama-meta-analysis,BIOFILTER_POSITIONS,biofilter_loki,REF_LOKI_DB,optional-edge-case,reference,test_config_gwama_with_annot currently needs LPC loki.db
 ExWAS_Meta_Analysis,pmbb-nf-toolkit-exwas-meta-analysis,munge_*/do_*_tests,"{c}/Sumstats/{c}.{p}{regions,singles}_sumstats_suffix",SYN_EXWAS_SUMSTATS,required,test input,"Simulated: 3 cohorts x 2 phenotypes, regions + singles on the 147 SYN_SAIGE_GROUP_FILES genes (core nf-test, 2026-12-09)"
@@ -23,13 +23,13 @@ Plink2_Score,pmbb-nf-toolkit-plink2-score,compute_scores,validation_populations.
 Plink2_Score,pmbb-nf-toolkit-plink2-score,clean_sample_list,validation_populations.population_subset_file,SYN_COHORT_TABLES,required,test input,saige_extdata.random_sample_list.txt
 Plink2_Score,pmbb-nf-toolkit-plink2-score,clean_sample_list,validation_populations.population_subset_file,SYN_COHORT_TABLES,required,test input,kg_panel.random_sample_list.txt (core nf-test kg_panel case)
 Plink2_Score,pmbb-nf-toolkit-plink2-score,compute_scores,read_freq,CORE_1KG_HG38_PANEL_GENO,optional-edge-case,test input,Untested; plink2 --freq on the fixture makes the .afreq
-Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump,sumstats sheet column,CORE_SIM_SUMSTATS_PANEL,required,test input,"Core nf-test, by URL (2026-12-09)"
-Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump/compute_ld_for_clump_snps,sumstats sheet ld_prefix,CORE_1KG_HG38_PANEL_GENO,required,test input,"Core nf-test LD reference, pgen and bed (2026-12-09)"
-Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump,descriptor file column,SYN_GWAS_SUMSTATS_SAIGE_MARKERS,optional,test input,Legacy test input; CI now uses CORE_SIM_SUMSTATS_PANEL (2026-12-09)
-Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump/compute_ld_for_clump_snps,ref_prefix/ref_suffix/ref_plink_flag,SYN_SAIGE_EXTDATA_GENO,optional,test input,Legacy test LD reference; CI now uses CORE_1KG_HG38_PANEL_GENO (2026-12-09)
-Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump/compute_ld_for_clump_snps,ref_prefix/ref_suffix/ref_plink_flag,REF_1KG_HG38_PLINK,optional,reference,Production uses 1KG hg38 per-superpop bfiles; CI uses CORE_1KG_HG38_PANEL_GENO
-Plink_Clump,pmbb-nf-toolkit-plink-clump,BIOFILTER_POSITIONS,biofilter_loki,REF_LOKI_DB,optional-edge-case,reference,test_config_plink1_and_plink2_with_annot needs LPC loki.db
-Plink_Clump,pmbb-nf-toolkit-plink-clump,gwas_catalog_lookup,gwas_catalog_file,REF_GWAS_CATALOG,required,reference,Core nf-test reads ref-gwas-catalog-v1 by URL via --gwas_catalog_file; unset = live EBI download (2026-12-09)
+Plink_Clump,pmbb-nf-toolkit-plink2-clump,call_plink_clump,sumstats sheet column,CORE_SIM_SUMSTATS_PANEL,required,test input,"Core nf-test, by URL (2026-12-09)"
+Plink_Clump,pmbb-nf-toolkit-plink2-clump,call_plink_clump/compute_ld_for_clump_snps,sumstats sheet ld_prefix,CORE_1KG_HG38_PANEL_GENO,required,test input,"Core nf-test LD reference, pgen and bed (2026-12-09)"
+Plink_Clump,pmbb-nf-toolkit-plink2-clump,call_plink_clump,descriptor file column,SYN_GWAS_SUMSTATS_SAIGE_MARKERS,optional,test input,Legacy test input; CI now uses CORE_SIM_SUMSTATS_PANEL (2026-12-09)
+Plink_Clump,pmbb-nf-toolkit-plink2-clump,call_plink_clump/compute_ld_for_clump_snps,ref_prefix/ref_suffix/ref_plink_flag,SYN_SAIGE_EXTDATA_GENO,optional,test input,Legacy test LD reference; CI now uses CORE_1KG_HG38_PANEL_GENO (2026-12-09)
+Plink_Clump,pmbb-nf-toolkit-plink2-clump,call_plink_clump/compute_ld_for_clump_snps,ref_prefix/ref_suffix/ref_plink_flag,REF_1KG_HG38_PLINK,optional,reference,Production uses 1KG hg38 per-superpop bfiles; CI uses CORE_1KG_HG38_PANEL_GENO
+Plink_Clump,pmbb-nf-toolkit-plink2-clump,BIOFILTER_POSITIONS,biofilter_loki,REF_LOKI_DB,optional-edge-case,reference,test_config_plink1_and_plink2_with_annot needs LPC loki.db
+Plink_Clump,pmbb-nf-toolkit-plink2-clump,gwas_catalog_lookup,gwas_catalog_file,REF_GWAS_CATALOG,required,reference,Core nf-test reads ref-gwas-catalog-v1 by URL via --gwas_catalog_file; unset = live EBI download (2026-12-09)
 VEP,pmbb-nf-toolkit-vep,run_vep_plugin,input_directory/input_prefix/chunk/input_suffix,SYN_VEP_INPUT_VCF,required,test input,syn-vep-input-v1 by URL in the core nf-test (2026-12-09)
 VEP,pmbb-nf-toolkit-vep,run_vep_plugin,chunks_file/batches_file,SYN_VEP_INPUT_VCF,required,test input,Small text files that ship with the VCF fixture
 VEP,pmbb-nf-toolkit-vep,run_vep_plugin,vep_cache,REF_VEP_CACHE,required,reference,v113 GRCh38 to match the container; --everything

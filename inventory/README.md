@@ -21,7 +21,7 @@ Both CSVs are generated: never edit them by hand. Edit `src/datasets_rows.py` an
 
 | Repo (`pmbb-nf-toolkit-…`) | Pipelines |
 |---|---|
-| `plink-2.0-gwas`, `gwama-meta-analysis`, `exwas-meta-analysis`, `prs-csx`, `plink2-score`, `plink-clump`, `vep` | Plink_2.0_GWAS, GWAMA_META, ExWAS_Meta_Analysis, PRScsx, Plink2_Score, Plink_Clump, VEP |
+| `plink2-gwas`, `gwama-meta-analysis`, `exwas-meta-analysis`, `prs-csx`, `plink2-score`, `plink2-clump`, `vep` | Plink_2.0_GWAS, GWAMA_META, ExWAS_Meta_Analysis, PRScsx, Plink2_Score, Plink_Clump, VEP |
 | `saige-family` | SAIGE GWAS, GATE, ExWAS, Gene-Burden PheWAS, Single-Variant PheWAS, Exposure PheWAS, PheWAS Meta |
 | `phenotyping` | Phenotyping |
 | `predixcan` (supersedes MetaXcan) | PrediXcan |
