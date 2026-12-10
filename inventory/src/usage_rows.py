@@ -59,6 +59,8 @@ rows = [
 ("Plink2_Score", WB, "make_apply_pgs_input", "SCORE_FILEPATH in descriptor", "SYN_PGS_WEIGHTS", R, TI, "2 weight files on SAIGE markers"),
 ("Plink2_Score", WB, "compute_scores", "validation_populations.plink_prefix", "SYN_SAIGE_EXTDATA_GENO", R, TI, "Prod uses eMERGE (not public) and 1KG b37"),
 ("Plink2_Score", WB, "compute_scores", "validation_populations.plink_prefix", "CORE_1KG_HG38_PANEL_GENO", R, TI, "Real coordinates; core nf-test kg_panel case (2026-12-09); can score PRScsx output from the same fixture"),
+("Plink2_Score", WB, "build_weights_from_sumstats (planned GRS step)", "sumstats (name provisional)", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Was workbench GRS (D29); var ID, effect allele and effect columns; output is a weights file the same run scores"),
+("Plink2_Score", WB, "build_weights_from_sumstats (planned GRS step)", "SNP list (name provisional)", "CORE_SIM_SUMSTATS_PANEL", R, TI, "SNP list = planted-signal IDs from the same fixture (derive in the test), or PLINK2 Clump clump_lead_snps.txt"),
 ("Plink2_Score", WB, "clean_sample_list", "validation_populations.population_subset_file", "SYN_COHORT_TABLES", R, TI, "saige_extdata.random_sample_list.txt"),
 ("Plink2_Score", WB, "clean_sample_list", "validation_populations.population_subset_file", "SYN_COHORT_TABLES", R, TI, "kg_panel.random_sample_list.txt (core nf-test kg_panel case)"),
 ("Plink2_Score", WB, "compute_scores", "read_freq", "CORE_1KG_HG38_PANEL_GENO", E, TI, "Untested; plink2 --freq on the fixture makes the .afreq"),
