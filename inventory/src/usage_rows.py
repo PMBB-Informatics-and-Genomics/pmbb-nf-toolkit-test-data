@@ -14,7 +14,6 @@ REPO = {
     "Plink2_Score": "pmbb-nf-toolkit-plink2-score",
     "Plink_Clump": "pmbb-nf-toolkit-plink2-clump",
     "VEP": "pmbb-nf-toolkit-vep",
-    "GRS": "pmbb-nf-toolkit-grs",
     "GWAS_Catalog_Lookup": "pmbb-nf-toolkit-gwas-catalog-lookup",
     "sumstats_munging": "pmbb-nf-toolkit-sumstats-munging",
     "locus_definition": "pmbb-nf-toolkit-locus-definition",
@@ -137,8 +136,6 @@ rows = [
 ("PrediXcan", PX, "all", "tissues, chromosome_chunk_list", "SYN_PREDIXCAN_FIXTURE", R, TI, "tissue_list.txt, chunk_list.txt"),
 ("PrediXcan", PX, "STATUS/audit", "expected_split_genes.csv", "SYN_PREDIXCAN_FIXTURE", R, EO, "Hand-specified truth"),
 # ---------------- supporting tools (overhaul Phase 3b; repo names provisional: pipeline vs shared module undecided)
-("GRS", WB, "get_coeffs_from_sumstats", "scores.<name>.sum_file", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Var ID, effect allele, effect columns; output is a weights file for Plink2_Score"),
-("GRS", WB, "get_coeffs_from_sumstats", "scores.<name>.snp_file", "CORE_SIM_SUMSTATS_PANEL", R, TI, "SNP list = planted-signal IDs from the same fixture (derive in the test)"),
 ("GWAS_Catalog_Lookup", WB, "split_gwas_catalog_rows", "gwas_catalog", "REF_GWAS_CATALOG", R, RF, "Legacy reads an hg37 BED; the published subset is the GRCh38 TSV, so the lookup must accept it"),
 ("GWAS_Catalog_Lookup", WB, "lookup_clumps_in_catalog", "analysis.<name>.clump/snp", "CORE_SIM_SUMSTATS_PANEL", R, TI, "Clumps made by Plink_Clump on the fixture; trait_map and Open Targets inputs not scoped yet"),
 # ---------------- post-GWAS

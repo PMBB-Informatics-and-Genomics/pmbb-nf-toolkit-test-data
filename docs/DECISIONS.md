@@ -481,6 +481,7 @@ PRS-CSx (commit bdf5f30) ran with `--pop=EUR,AFR --meta=True` on chr1/19/22 and 
 
 - **Decision:** the overhaul plan now migrates `GRS` and `GWAS_Catalog_Lookup` in a new Phase 3b (supporting tools for PLINK2 Score and the post-GWAS pipelines), so `usage.csv` lists them. Repo names `pmbb-nf-toolkit-grs` and `pmbb-nf-toolkit-gwas-catalog-lookup` are provisional: Phase 3b decides whether each becomes a pipeline or a module folded into a consumer.
 - **Rows:** GRS reads sumstats + a SNP list (`CORE_SIM_SUMSTATS_PANEL`). The catalog lookup reads `REF_GWAS_CATALOG` and clump output on the same fixture. Its legacy `trait_map` (an EFO map from a study phenotype dictionary) and Open Targets inputs have no dataset yet; scope them in Phase 3b.
+- **2026-12-10 (Zach): GRS dropped.** PLINK2 Score covers what `GRS` did (sumstats + SNP list → weights), so the overhaul doesn't migrate it. Its two `usage.csv` rows and the `pmbb-nf-toolkit-grs` repo name are removed; `CORE_SIM_SUMSTATS_PANEL` stays (other pipelines use it). `GWAS_Catalog_Lookup` is unchanged.
 
 ## D30 — Repo names in git history can stay public (2026-12-03, Zach)
 

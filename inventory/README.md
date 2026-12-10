@@ -25,7 +25,7 @@ Both CSVs are generated: never edit them by hand. Edit `src/datasets_rows.py` an
 | `saige-family` | SAIGE GWAS, GATE, ExWAS, Gene-Burden PheWAS, Single-Variant PheWAS, Exposure PheWAS, PheWAS Meta |
 | `phenotyping` | Phenotyping |
 | `predixcan` (supersedes MetaXcan) | PrediXcan |
-| `grs`, `gwas-catalog-lookup` (provisional names, overhaul Phase 3b; each may become a module inside a consumer instead, D29) | GRS, GWAS_Catalog_Lookup |
+| `gwas-catalog-lookup` (provisional name, overhaul Phase 3b; may become a module inside a consumer instead, D29) | GWAS_Catalog_Lookup |
 | one repo per post-GWAS module: `sumstats-munging`, `locus-definition`, `ldsc`, `finemapping`, `gene-enrichment`, `pathway-enrichment`, `single-cell-enrichment`, `genetic-correlation`, `mendelian-randomization`, `smr`, `twas`, `post-gwas-report` (supersede SMR, MAGMA, LDSC_FAMILY) | the module of the same name. **Only sumstats_munging, locus_definition and ldsc have code so far.** The other 9 are scaffolds, so their rows come from the READMEs. |
 
 Out of scope: Biofilter_Wrapper as its own pipeline (it appears here only as `REF_LOKI_DB`), PRS_Ensemble, Evaluate_PGS, Plink 1.9, VEP_to_Group_Files, and the other legacy pipelines.
