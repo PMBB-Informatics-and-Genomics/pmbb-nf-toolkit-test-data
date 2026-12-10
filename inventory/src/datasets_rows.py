@@ -151,23 +151,23 @@ d(dataset_id="SYN_PREDIXCAN_FIXTURE", name="PrediXcan synthetic VCF chunks + mod
   build_recipe="Keep. CI needs MetaXcan cloned at the pinned commit. Also reuse the DB generator for S-PrediXcan tests in post-GWAS",
   feasibility="high", blocker="n", notes="tests/test_pxcommon.py parses the real run config (PMBB path strings); make it skip when the file is absent", verified="n/a")
 
-d(dataset_id="SYN_VEP_INPUT_VCF", name="Public chr22 sites-only VCF for VEP (replacement)",
-  description="Sites-only VCF of about 2-5k variants in 1-2 Mb of chr22 (or chr21+22), chosen to cover SNVs, indels, splice, LoF, missense, ClinVar P/LP and multiallelics. Plus chunks_file and batches_file",
-  data_category="genotypes", file_formats="vcf.gz; txt; tsv", genome_build="GRCh38 (chr-prefixed)", ancestries="n/a",
-  current_status="missing", current_location="Current VEP test VCFs are PMBB variant sites (no genotypes; variants also in TOPMed; INFO stripped 2026-12-01), reviewed and OK to publish",
-  strategy="public subset", source_url="1000G 20190312 GRCh38 VCF or gnomAD v4.1 sites (https://gnomad.broadinstitute.org) + ClinVar", license="open (IGSR / gnomAD CC0 / ClinVar public domain)", redistributable="yes",
-  full_size_approx="n/a", test_size_approx="<1 MB", storage="in pipeline repo", ci_tier="core",
-  build_recipe="bcftools view -G -r chr22:<window> on the 1000G GRCh38 VCF; strip INFO; add ClinVar P/LP sites in the window; split into 2-3 chunks",
-  feasibility="high", blocker="n", notes="The existing VEP variant-site lists are fine to keep and publish (Zach, 2026-12-01/02). Replacing them is optional, only so VEP chains with the core fixtures on the shared chr22 window", verified="y")
+d(dataset_id="SYN_VEP_INPUT_VCF", name="Public sites-only VCFs for VEP (replacement)",
+  description="Sites-only VCFs chromosome_{1,2,10,19,22}.info.vcf.gz (no INFO, IDs chr<N>_<POS>_<REF>_<ALT>) with 4,527 records in R1-R7: seeded per-region sample of 1000G 30x sites enriched for coding (exon +-50 bp) plus ClinVar 20261122 P/LP records; covers exonic/non-exonic SNVs and indels, multiallelics, missense, stop_gained, frameshift, splice. Plus chromosome_list.txt (chunks_file), batches.tsv (batches_file), variants.tsv (class per record), summary.tsv",
+  data_category="genotypes", file_formats="vcf.gz + tbi; txt; tsv", genome_build="GRCh38 (chr-prefixed)", ancestries="n/a",
+  current_status="exists in repo", current_location="release syn-vep-input-v1 (legacy PMBB-site test VCFs remain in the VEP pipeline until it switches)",
+  strategy="public subset", source_url="1000G 30x NYGC phased panel (shared 500-sample subset, datasets/_common/fetch_1kg_panel.sh) + https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/archive_2.0/2026/clinvar_20261122.vcf.gz + Ensembl 113 GTF (exons)", license="open (IGSR); ClinVar public domain; Ensembl no restrictions", redistributable="yes",
+  full_size_approx="n/a", test_size_approx="369 KB (5 VCFs 39 KB + tbi, variants.tsv 311 KB)", storage="shared test-data repo release asset", ci_tier="core",
+  build_recipe="datasets/syn-vep-input/build.sh: 1000G records in R1-R7 (--regions-overlap pos, no symbolic ALTs, AC>0); classes clinvar/multi/exonic/non-exonic x snv/indel; seeded sample per region (300 exonic SNV, 80 exonic indel, 100 non-exonic SNV, 30 non-exonic indel, 40 multiallelic positions) + up to 40 ClinVar-only P/LP per region; byte-identical rebuild (--verify); --check runs VEP 113 with ref-vep-cache-v1 + ref-grch38-fasta-v1",
+  feasibility="high", blocker="n", notes="Decision D31. Shared release asset (not in the VEP repo): the VEP repo doesn't exist yet, and SYN_VEP_PLUGIN_OUTPUTS and VEP-made SAIGE group files chain on it. VEP 113 check: all 4,527 annotated, 434 missense, 60 stop_gained, 102 frameshift, 51 splice acceptor/donor. Verified: rebuild byte-identical 2026-12-09", verified="y")
 
-d(dataset_id="SYN_VEP_PLUGIN_OUTPUTS", name="Synthetic VEP plugin / annotated-TSV stand-ins",
-  description="Small files with the exact column layout of CADD, dbNSFP (incl. REVEL), SpliceAI and LOFTEE annotations for the SYN_VEP_INPUT_VCF variants, with fabricated scores. Also mock VEP tab outputs for combine/merge/make_group_files unit tests",
-  data_category="variant annotation DB/cache", file_formats="tsv.gz+tbi; vcf.gz+tbi", genome_build="GRCh38", ancestries="n/a",
-  current_status="missing", current_location="(VEP/test_data/test_combine_plugin_results.py builds tiny files inline)",
-  strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes", full_size_approx="n/a", test_size_approx="<1 MB",
-  storage="in pipeline repo", ci_tier="core",
-  build_recipe="Python generator: for each fixture variant emit a row with random but plausible scores in each plugin's header format; bgzip+tabix so the real plugins can read them",
-  feasibility="high", blocker="n", notes="Gets around licences that forbid redistribution (dbNSFP, SpliceAI, CADD, REVEL) while still running the real VEP plugins", verified="n/a")
+d(dataset_id="SYN_VEP_PLUGIN_OUTPUTS", name="Synthetic VEP plugin data stand-ins (CADD, dbNSFP, SpliceAI)",
+  description="Fabricated-score stand-ins with the real file names and layouts for the SYN_VEP_INPUT_VCF variants (all 3 ALTs per SNV position, every indel): CADD whole_genome_SNVs.tsv.gz + gnomad.genomes.r4.0.indel.tsv.gz, dbNSFP4.9a_grch38.gz (4.x column subset incl. REVEL_score and the columns the VEP config requests) + readme, SpliceAI spliceai_scores.raw.{snv,indel}.hg38.vcf.gz; bgzip + tabix; truth.tsv, NOTICE.txt. Mock VEP tab outputs for unit tests are not included",
+  data_category="variant annotation DB/cache", file_formats="tsv.gz+tbi; vcf.gz+tbi; tsv; txt", genome_build="GRCh38 (bare chromosome names, as the real files)", ancestries="n/a",
+  current_status="exists in repo", current_location="release syn-vep-plugin-outputs-v1",
+  strategy="synthetic", source_url="(generated) from syn-vep-input-v1 + Ensembl 113 GFF3 (bcftools csq for amino-acid changes)", license="ours (fabricated scores; coordinates from 1000G/ClinVar, gene models Ensembl)", redistributable="yes", full_size_approx="n/a", test_size_approx="642 KB (CADD 10,559 rows, dbNSFP 1,613 rows, SpliceAI 9,539 records)",
+  storage="shared test-data repo release asset", ci_tier="core",
+  build_recipe="datasets/syn-vep-plugin-outputs/build.sh: bcftools csq -l on Ensembl 113 GFF3; seeded sha256-based scores per allele by consequence class (high CADD for LoF/ClinVar P/LP, 15% of missense REVEL >= 0.773, SpliceAI DS >= 0.5 at splice sites); byte-identical rebuild (--verify); --check runs VEP 113 with the CADD, dbNSFP and SpliceAI plugins",
+  feasibility="high", blocker="n", notes="Decision D32. Gets around licences that forbid redistribution (dbNSFP, SpliceAI, CADD, REVEL) while still running the real VEP plugins. VEP 113 check: CADD on 4,521/4,527 records, REVEL on 435/435 missense with a row, SpliceAI on 3,971/3,981 (misses are 3'-shifted indels in repeats, same with real data); group-file thresholds have hits (CADD>=28.1 312, REVEL>=0.773 103, SpliceAI>=0.2 247). Verified: rebuild byte-identical 2026-12-09", verified="y")
 
 d(dataset_id="SYN_POSTGWAS_GENE_LISTS", name="Toy gene lists / upstream outputs for post-GWAS downstream modules",
   description="genes.tsv files as written by MAGMA/TWAS/SMR, with planted pathway overlaps; MAGMA gene z-scores for scDRS",

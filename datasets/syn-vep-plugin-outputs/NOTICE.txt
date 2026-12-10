@@ -1,0 +1,19 @@
+NOTICE: FABRICATED SCORES
+
+The files in this dataset (syn-vep-plugin-outputs) are SYNTHETIC stand-ins. They have the file
+names and layouts of CADD v1.7, dbNSFP 4.9a and SpliceAI v1.3 precomputed scores so that the
+real Ensembl VEP plugins (CADD, dbNSFP, SpliceAI) can read them in pipeline tests, but every
+score and prediction in them was made up by a seeded random generator
+(datasets/syn-vep-plugin-outputs/scripts/make_plugin_files.py in
+PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data).
+
+- They contain no CADD, dbNSFP, REVEL, SIFT, PolyPhen-2, LRT, MutationTaster, AlphaMissense or
+  SpliceAI data, and no data derived from them.
+- Do not use them for variant interpretation, research or clinical decisions.
+- Coordinates, alleles, Ensembl gene/transcript/protein IDs and amino-acid changes are real
+  (1000 Genomes / ClinVar sites, Ensembl 113 gene models); only the scores are fabricated.
+- For the real data see datasets/ref-vep-cadd, ref-vep-dbnsfp and ref-vep-spliceai (DOWNLOAD.md)
+  in the same repository; those licences do not allow redistribution.
+
+Licence of these synthetic files: the repository's MIT licence (scripts) and, for the
+coordinates and gene models, the public sources listed in PROVENANCE.md.

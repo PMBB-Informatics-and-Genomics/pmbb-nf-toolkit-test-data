@@ -486,3 +486,15 @@ PRS-CSx (commit bdf5f30) ran with `--pop=EUR,AFR --meta=True` on chr1/19/22 and 
 - **Context:** D26 removed unpublished project and development repo names from the tree, but commits made before it still mention `achilles-tendinopathy-post-gwas`, `predixcan-pmbbv4`, `geno_pheno_workbench`, `pmbb-nf-toolkit-phenotyping-dev` and `pmbb-nf-toolkit-saige-family-dev` (6–8 commits each). They become visible when the repo goes public.
 - **Decision:** the names are fine to be public. No history rewrite; D27 stays the only one.
 - **Pre-public re-check (2026-12-03):** scrub check passes on the tree; commits since step 12 add no paths, hosts or PMBB data; no release note mentions the LPC or private repos; no repo secrets; `build-dataset` is `workflow_dispatch` only and `inventory` is read-only. Zach makes the repo public through the web UI. After that: rulesets protecting `main` and all tags (no deletion, force push or tag update; creation allowed so `build-dataset` can publish `-vN`).
+
+## D31 — Public VEP test input from 1000G + ClinVar, as a shared release (2026-12-09, Claude)
+
+- **Context:** the legacy VEP test VCFs are PMBB variant sites. Zach OK'd publishing them (2026-12-01/02), but they don't chain with the core fixtures, and the overhaul plan first sketched a PMBB-exome-based rebuild on the LPC. A public 1000G build replaces both (2026-12-09).
+- **Decision:** `syn-vep-input` (SYN_VEP_INPUT_VCF): 4,527 sites-only records in R1-R7 only (the VEP cache and FASTA slices cover only those regions), a seeded per-region sample of the shared 1000G 30x subset enriched for coding variants plus ClinVar 20261122 P/LP records, one VCF per chromosome in the legacy `chromosome_<N>.info.vcf.gz` layout with `chunks_file` and `batches_file`. Published as a shared release asset (`syn-vep-input-v1`), not in the VEP repo: `syn-vep-plugin-outputs` and the planned VEP-made SAIGE group files chain on it.
+- **Checked:** byte-identical rebuild; VEP 113 `--everything` annotates all 4,527 records with no REF mismatch (`datasets/syn-vep-input/vep_check.md`).
+
+## D32 — Fabricated-score stand-ins for CADD, dbNSFP and SpliceAI (2026-12-09, Claude)
+
+- **Context:** CADD, dbNSFP (incl. REVEL) and SpliceAI can't be redistributed (D19), but the VEP pipeline's group files depend on their scores.
+- **Decision:** `syn-vep-plugin-outputs` (SYN_VEP_PLUGIN_OUTPUTS): files with the real names, layouts and indexes, covering exactly the `syn-vep-input-v1` alleles, with scores that are a deterministic function of a seed, the allele and the field name, scaled by consequence class (from `bcftools csq` on Ensembl 113) so the legacy group-file thresholds (CADD PHRED ≥ 28.1, REVEL ≥ 0.773, SpliceAI DS ≥ 0.2) have hits. Ships `NOTICE.txt` saying every score is fabricated. Mock VEP tab outputs for unit tests are left to the VEP repo.
+- **Checked:** byte-identical rebuild; VEP 113 with the real CADD, dbNSFP and SpliceAI plugins reads all three (`datasets/syn-vep-plugin-outputs/vep_check.md`).
