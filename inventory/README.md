@@ -11,9 +11,9 @@ This is the inventory of every test input and external reference dataset that ou
 | File | Grain | Notion target |
 |---|---|---|
 | `datasets.csv` | One row per distinct dataset (the "database of databases"). 52 rows. | DB **Test & Reference Data** |
-| `usage.csv` | One row per pipeline × module × param × dataset. 129 rows. | DB **Data Usage**, related to the datasets DB on `dataset_id` |
+| `usage.csv` | One row per pipeline × module × param × dataset. 132 rows. | DB **Data Usage**, related to the datasets DB on `dataset_id` |
 
-`pipelines`, `n_pipelines` and `n_usages` in `datasets.csv` are computed from `usage.csv`. Edit `usage.csv` first and recompute; don't edit those three columns by hand.
+Both CSVs are generated: never edit them by hand. Edit `src/datasets_rows.py` and `src/usage_rows.py`, then run `python3 inventory/src/build.py` (see [Regenerating](#regenerating)). `pipelines`, `n_pipelines` and `n_usages` in `datasets.csv` are computed from the usage rows, so `datasets_rows.py` doesn't set them. `build.py` prints the current counts; when they change, update the counts in this file, the repo `README.md` and `CLAUDE.md`.
 
 ## Scope
 
@@ -25,9 +25,10 @@ This is the inventory of every test input and external reference dataset that ou
 | `saige-family` | SAIGE GWAS, GATE, ExWAS, Gene-Burden PheWAS, Single-Variant PheWAS, Exposure PheWAS, PheWAS Meta |
 | `phenotyping` | Phenotyping |
 | `predixcan` (supersedes MetaXcan) | PrediXcan |
+| `grs`, `gwas-catalog-lookup` (provisional names, overhaul Phase 3b; each may become a module inside a consumer instead, D29) | GRS, GWAS_Catalog_Lookup |
 | one repo per post-GWAS module: `sumstats-munging`, `locus-definition`, `ldsc`, `finemapping`, `gene-enrichment`, `pathway-enrichment`, `single-cell-enrichment`, `genetic-correlation`, `mendelian-randomization`, `smr`, `twas`, `post-gwas-report` (supersede SMR, MAGMA, LDSC_FAMILY) | the module of the same name. **Only sumstats_munging, locus_definition and ldsc have code so far.** The other 9 are scaffolds, so their rows come from the READMEs. |
 
-Out of scope: Biofilter_Wrapper as its own pipeline (it appears here only as `REF_LOKI_DB`), GRS, PRS_Ensemble, Evaluate_PGS, Plink 1.9, VEP_to_Group_Files, and the other legacy pipelines.
+Out of scope: Biofilter_Wrapper as its own pipeline (it appears here only as `REF_LOKI_DB`), PRS_Ensemble, Evaluate_PGS, Plink 1.9, VEP_to_Group_Files, and the other legacy pipelines.
 
 ## Column dictionary
 
@@ -124,16 +125,16 @@ The audit also found problems in existing pipeline repos (large test data in git
 
 ## Importing into Notion
 
+Not done yet. Until it is, `src/` is the source of truth and Notion would only be a copy.
+
 1. Import `datasets.csv` as a new database. Set `dataset_id` as the title, make the enumerated columns Select, and make `pipelines` and `ancestries` Multi-select (split on `; ` / `;`).
 2. Import `usage.csv` as a second database. Convert `dataset_id` to a **Relation** to the datasets DB.
 3. Optionally add a rollup on the datasets DB that counts related usage rows, then drop the static `n_usages` column.
 
 ## Next steps
 
-- Decide the chr22 window. It should hold enough genes, ClinVar P/LP sites, HapMap3 SNPs and PredictDB genes.
-- Write the builder scripts in `../datasets/`, one per `CORE_`/`REF_` row, each writing a checksummed manifest (see the repo README).
-- Turn each `blocker=n, feasibility=med` row into a hack-a-thon card: VEP cache slice, LOFTEE, LOKI, VEP group-file chain.
+Open work is tracked in [`../TODO.md`](../TODO.md); the order of work is in [`../docs/BUILD_PLAN.md`](../docs/BUILD_PLAN.md).
 
 ## Regenerating
 
-The CSVs are generated from `src/datasets_rows.py` and `src/usage_rows.py`. To change them, edit those files and run `python3 inventory/src/build.py` from the repo root. The build checks that every `dataset_id` matches between the two files, that enum values are allowed, that required fields are filled, and that no dataset is orphaned. Once the data lives in Notion, Notion becomes the source of truth and `src/` can be deleted.
+The CSVs are generated from `src/datasets_rows.py` and `src/usage_rows.py`. To change them, edit those files and run `python3 inventory/src/build.py` from the repo root (it needs only the Python 3 standard library: no token, network or other repo). The build checks that every `dataset_id` matches between the two files, that enum values are allowed, that required fields are filled, and that no dataset is orphaned. Run `pre-commit install` once per clone so the hook does this on every commit that touches `inventory/`; the `inventory` workflow checks it on every push and PR. If the inventory ever moves to Notion, Notion becomes the source of truth and `src/` can be deleted.

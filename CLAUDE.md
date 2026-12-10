@@ -26,9 +26,9 @@ The repo is public (since 2026-12-03). Everything committed, including git histo
 - `TODO.md` - repo setup, pre-public checklist, open licence decisions
 - `inventory/` - test data inventory (backlog for this repo)
   - `datasets.csv` - one row per dataset (52); build rows with `storage = shared test-data repo release asset`; `instructions only` rows get `DOWNLOAD.md` + `PROVENANCE.md` here, no data
-  - `usage.csv` - one row per pipeline × module × param × dataset (129)
+  - `usage.csv` - one row per pipeline × module × param × dataset (132)
   - `src/build.py`, `src/datasets_rows.py`, `src/usage_rows.py` - source of truth for the CSVs
-- `datasets/<name>/` - one folder per dataset; `<name>` = `dataset_id` lower-cased with hyphens (`CORE_1KG_HG38_CHR22_GENO` → `core-1kg-hg38-chr22-geno`)
+- `datasets/<name>/` - one folder per dataset; `<name>` = `dataset_id` lower-cased with hyphens (`CORE_1KG_HG38_PANEL_GENO` → `core-1kg-hg38-panel-geno`)
   - `build.sh` - rebuilds the dataset from public sources
   - `PROVENANCE.md` - sources, URLs, licences, versions, steps
   - `SHA256SUMS` - checksums of the published release assets
