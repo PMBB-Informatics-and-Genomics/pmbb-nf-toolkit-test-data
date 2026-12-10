@@ -121,9 +121,9 @@ d(dataset_id="SYN_GENE_LOC_TOY", name="Toy gene location / gene list files (exis
   full_size_approx="<50 KB", test_size_approx="<50 KB", storage="in pipeline repo", ci_tier="core", build_recipe="Keep", feasibility="high", blocker="n", notes="", verified="n/a")
 
 d(dataset_id="SYN_PGS_WEIGHTS", name="PGS weight files (existing toy + proposed chr22)",
-  description="Score files CHR, ID, POS, A1, A2, PGS. Existing ones are on SAIGE markers. Proposed: PRScsx output on CORE fixtures, or a PGS Catalog score trimmed to chr22",
+  description="Score files CHR, ID, POS, A1, A2, PGS. tests/data/saige_extdata/: the legacy toy weights on SAIGE markers. tests/data/kg_panel/: seeded synthetic EUR/AFR LDL weights on CORE_1KG_HG38_PANEL_GENO variants (make_weights.py, 2026-12-09). Proposed: PRScsx output on CORE fixtures",
   data_category="PGS weights", file_formats="txt", genome_build="none / GRCh38", ancestries="n/a",
-  current_status="exists in repo", current_location="Plink2_Score/test_data", strategy="synthetic", source_url="(generated); optional https://www.pgscatalog.org", license="ours", redistributable="yes",
+  current_status="exists in repo", current_location="pmbb-nf-toolkit-plink2-score tests/data/{saige_extdata,kg_panel} (~40 KB)", strategy="synthetic", source_url="(generated)", license="ours", redistributable="yes",
   full_size_approx="<100 KB", test_size_approx="<100 KB", storage="in pipeline repo", ci_tier="core", build_recipe="Keep; add chained PRScsx -> Plink2_Score weights on chr22",
   feasibility="high", blocker="n", notes="", verified="n/a")
 

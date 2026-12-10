@@ -19,8 +19,9 @@ PRScsx,pmbb-nf-toolkit-prs-csx,make_pgs_input_and_bim/cat_pgs_outputs,"/app/snpi
 PRScsx,pmbb-nf-toolkit-prs-csx,make_pgs_violinplots,validation genotypes (stitching),CORE_1KG_HG38_PANEL_GENO,optional-edge-case,test input,Only when gwas_meta_workflow_stitching/ancestry_cohort_map used
 Plink2_Score,pmbb-nf-toolkit-plink2-score,make_apply_pgs_input,SCORE_FILEPATH in descriptor,SYN_PGS_WEIGHTS,required,test input,2 weight files on SAIGE markers
 Plink2_Score,pmbb-nf-toolkit-plink2-score,compute_scores,validation_populations.plink_prefix,SYN_SAIGE_EXTDATA_GENO,required,test input,Prod uses eMERGE (not public) and 1KG b37
-Plink2_Score,pmbb-nf-toolkit-plink2-score,compute_scores,validation_populations.plink_prefix,CORE_1KG_HG38_PANEL_GENO,optional,test input,Real coordinates; can score PRScsx output from the same fixture
-Plink2_Score,pmbb-nf-toolkit-plink2-score,clean_sample_list,validation_populations.population_subset_file,SYN_COHORT_TABLES,required,test input,genotype_100markers.random_sample_list.txt
+Plink2_Score,pmbb-nf-toolkit-plink2-score,compute_scores,validation_populations.plink_prefix,CORE_1KG_HG38_PANEL_GENO,required,test input,Real coordinates; core nf-test kg_panel case (2026-12-09); can score PRScsx output from the same fixture
+Plink2_Score,pmbb-nf-toolkit-plink2-score,clean_sample_list,validation_populations.population_subset_file,SYN_COHORT_TABLES,required,test input,saige_extdata.random_sample_list.txt
+Plink2_Score,pmbb-nf-toolkit-plink2-score,clean_sample_list,validation_populations.population_subset_file,SYN_COHORT_TABLES,required,test input,kg_panel.random_sample_list.txt (core nf-test kg_panel case)
 Plink2_Score,pmbb-nf-toolkit-plink2-score,compute_scores,read_freq,CORE_1KG_HG38_PANEL_GENO,optional-edge-case,test input,Untested; plink2 --freq on the fixture makes the .afreq
 Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump,descriptor file column,SYN_GWAS_SUMSTATS_SAIGE_MARKERS,required,test input,Simulated from SAIGE bim
 Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump/compute_ld_for_clump_snps,ref_prefix/ref_suffix/ref_plink_flag,SYN_SAIGE_EXTDATA_GENO,required,test input,Current test LD reference

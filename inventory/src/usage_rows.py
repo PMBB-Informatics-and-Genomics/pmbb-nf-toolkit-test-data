@@ -59,8 +59,9 @@ rows = [
 # ---------------- Plink2 Score
 ("Plink2_Score", WB, "make_apply_pgs_input", "SCORE_FILEPATH in descriptor", "SYN_PGS_WEIGHTS", R, TI, "2 weight files on SAIGE markers"),
 ("Plink2_Score", WB, "compute_scores", "validation_populations.plink_prefix", "SYN_SAIGE_EXTDATA_GENO", R, TI, "Prod uses eMERGE (not public) and 1KG b37"),
-("Plink2_Score", WB, "compute_scores", "validation_populations.plink_prefix", "CORE_1KG_HG38_PANEL_GENO", O, TI, "Real coordinates; can score PRScsx output from the same fixture"),
-("Plink2_Score", WB, "clean_sample_list", "validation_populations.population_subset_file", "SYN_COHORT_TABLES", R, TI, "genotype_100markers.random_sample_list.txt"),
+("Plink2_Score", WB, "compute_scores", "validation_populations.plink_prefix", "CORE_1KG_HG38_PANEL_GENO", R, TI, "Real coordinates; core nf-test kg_panel case (2026-12-09); can score PRScsx output from the same fixture"),
+("Plink2_Score", WB, "clean_sample_list", "validation_populations.population_subset_file", "SYN_COHORT_TABLES", R, TI, "saige_extdata.random_sample_list.txt"),
+("Plink2_Score", WB, "clean_sample_list", "validation_populations.population_subset_file", "SYN_COHORT_TABLES", R, TI, "kg_panel.random_sample_list.txt (core nf-test kg_panel case)"),
 ("Plink2_Score", WB, "compute_scores", "read_freq", "CORE_1KG_HG38_PANEL_GENO", E, TI, "Untested; plink2 --freq on the fixture makes the .afreq"),
 # ---------------- Plink Clump
 ("Plink_Clump", WB, "call_plink_clump", "descriptor file column", "SYN_GWAS_SUMSTATS_SAIGE_MARKERS", R, TI, "Simulated from SAIGE bim"),
