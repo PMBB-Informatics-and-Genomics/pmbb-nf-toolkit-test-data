@@ -23,24 +23,26 @@ Plink2_Score,pmbb-nf-toolkit-plink2-score,compute_scores,validation_populations.
 Plink2_Score,pmbb-nf-toolkit-plink2-score,clean_sample_list,validation_populations.population_subset_file,SYN_COHORT_TABLES,required,test input,saige_extdata.random_sample_list.txt
 Plink2_Score,pmbb-nf-toolkit-plink2-score,clean_sample_list,validation_populations.population_subset_file,SYN_COHORT_TABLES,required,test input,kg_panel.random_sample_list.txt (core nf-test kg_panel case)
 Plink2_Score,pmbb-nf-toolkit-plink2-score,compute_scores,read_freq,CORE_1KG_HG38_PANEL_GENO,optional-edge-case,test input,Untested; plink2 --freq on the fixture makes the .afreq
-Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump,descriptor file column,SYN_GWAS_SUMSTATS_SAIGE_MARKERS,required,test input,Simulated from SAIGE bim
-Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump/compute_ld_for_clump_snps,ref_prefix/ref_suffix/ref_plink_flag,SYN_SAIGE_EXTDATA_GENO,required,test input,Current test LD reference
+Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump,sumstats sheet column,CORE_SIM_SUMSTATS_PANEL,required,test input,"Core nf-test, by URL (2026-12-09)"
+Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump/compute_ld_for_clump_snps,sumstats sheet ld_prefix,CORE_1KG_HG38_PANEL_GENO,required,test input,"Core nf-test LD reference, pgen and bed (2026-12-09)"
+Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump,descriptor file column,SYN_GWAS_SUMSTATS_SAIGE_MARKERS,optional,test input,Legacy test input; CI now uses CORE_SIM_SUMSTATS_PANEL (2026-12-09)
+Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump/compute_ld_for_clump_snps,ref_prefix/ref_suffix/ref_plink_flag,SYN_SAIGE_EXTDATA_GENO,optional,test input,Legacy test LD reference; CI now uses CORE_1KG_HG38_PANEL_GENO (2026-12-09)
 Plink_Clump,pmbb-nf-toolkit-plink-clump,call_plink_clump/compute_ld_for_clump_snps,ref_prefix/ref_suffix/ref_plink_flag,REF_1KG_HG38_PLINK,optional,reference,Production uses 1KG hg38 per-superpop bfiles; CI uses CORE_1KG_HG38_PANEL_GENO
 Plink_Clump,pmbb-nf-toolkit-plink-clump,BIOFILTER_POSITIONS,biofilter_loki,REF_LOKI_DB,optional-edge-case,reference,test_config_plink1_and_plink2_with_annot needs LPC loki.db
-Plink_Clump,pmbb-nf-toolkit-plink-clump,gwas_catalog_lookup,gwas_catalog_lookup (wget during run),REF_GWAS_CATALOG,optional-edge-case,reference,CI: ref-gwas-catalog-v1 ref_gwas_catalog_panel.zip; needs a local-file param instead of wget
-VEP,pmbb-nf-toolkit-vep,run_vep_plugin,input_directory/input_prefix/chunk/input_suffix,SYN_VEP_INPUT_VCF,required,test input,"Optional replacement for the current VEP test VCFs (reviewed 2026-12-01, OK to publish)"
+Plink_Clump,pmbb-nf-toolkit-plink-clump,gwas_catalog_lookup,gwas_catalog_file,REF_GWAS_CATALOG,required,reference,Core nf-test reads ref-gwas-catalog-v1 by URL via --gwas_catalog_file; unset = live EBI download (2026-12-09)
+VEP,pmbb-nf-toolkit-vep,run_vep_plugin,input_directory/input_prefix/chunk/input_suffix,SYN_VEP_INPUT_VCF,required,test input,syn-vep-input-v1 by URL in the core nf-test (2026-12-09)
 VEP,pmbb-nf-toolkit-vep,run_vep_plugin,chunks_file/batches_file,SYN_VEP_INPUT_VCF,required,test input,Small text files that ship with the VCF fixture
-VEP,pmbb-nf-toolkit-vep,run_vep_plugin,vep_data_directory (cache),REF_VEP_CACHE,required,reference,v113 GRCh38 to match the container; --everything
-VEP,pmbb-nf-toolkit-vep,run_vep_plugin,fastas/Homo_sapiens_assembly38_nochr.fasta,REF_GRCH38_FASTA,required,reference,--fasta and --hgvs are always passed
+VEP,pmbb-nf-toolkit-vep,run_vep_plugin,vep_cache,REF_VEP_CACHE,required,reference,v113 GRCh38 to match the container; --everything
+VEP,pmbb-nf-toolkit-vep,run_vep_plugin,fasta,REF_GRCH38_FASTA,required,reference,--fasta and --hgvs are always passed
 VEP,pmbb-nf-toolkit-vep,run_vep_plugin,alpha_missense/AlphaMissense_hg38.tsv.gz,REF_VEP_ALPHAMISSENSE,optional,reference,
 VEP,pmbb-nf-toolkit-vep,run_vep_plugin,CADD_GRCh38/*,REF_VEP_CADD,optional,reference,Required when make_group_files=true
 VEP,pmbb-nf-toolkit-vep,run_vep_plugin,clinvar_GRCh38/clinvar.vcf.gz,REF_VEP_CLINVAR,optional,reference,
 VEP,pmbb-nf-toolkit-vep,run_vep_plugin,dbNSFP4.9a/dbNSFP4.9a_grch38.gz,REF_VEP_DBNSFP,optional,reference,REVEL_score for group files comes from here
 VEP,pmbb-nf-toolkit-vep,run_vep_plugin,gnomad/gnomad.ch.exomesv4.tabbed.tsv.gz,REF_VEP_GNOMAD_EXOMES,optional,reference,gnomADc plugin
-VEP,pmbb-nf-toolkit-vep,run_vep_plugin,loftee_db_GRCh38/* + Plugins/LoF.pm,REF_VEP_LOFTEE,optional,reference,Required when make_group_files=true
+VEP,pmbb-nf-toolkit-vep,run_vep_plugin,loftee_db_GRCh38/* + Plugins/LoF.pm,REF_VEP_LOFTEE,required,reference,Required when make_group_files=true; core nf-test uses ref-vep-loftee-v1 (2026-12-09)
 VEP,pmbb-nf-toolkit-vep,run_vep_plugin,spliceai/spliceai_scores.raw.*.hg38.vcf.gz,REF_VEP_SPLICEAI,optional,reference,Required when make_group_files=true
-VEP,pmbb-nf-toolkit-vep,combine_plugin_results,test_combine_plugin_results.py,SYN_VEP_PLUGIN_OUTPUTS,required,test input,Existing pytest makes its own tiny files
-VEP,pmbb-nf-toolkit-vep,make_group_files,group_files block in plugins yaml,SYN_VEP_PLUGIN_OUTPUTS,optional-edge-case,test input,Needs cadd+loftee+dbnsfp+spliceai+everything columns; mock annotated TSV avoids the licensed plugin data
+VEP,pmbb-nf-toolkit-vep,combine_plugin_results,"plugins yaml files: (CADD, dbNSFP, SpliceAI)",SYN_VEP_PLUGIN_OUTPUTS,required,test input,syn-vep-plugin-outputs-v1 by URL in the core nf-test (tests/data/vep_plugins.test.yaml) (2026-12-09)
+VEP,pmbb-nf-toolkit-vep,make_group_files,group_files block in plugins yaml,SYN_VEP_PLUGIN_OUTPUTS,required,test input,Needs cadd+loftee+dbnsfp+spliceai+everything columns; mock annotated TSV avoids the licensed plugin data
 SAIGE GWAS,pmbb-nf-toolkit-saige-family,saige_step1,step1_plink_prefix,SYN_SAIGE_EXTDATA_GENO,required,test input,nfam_100 ... _poly bed (32 MB); tests lower min_vars_for_GRM
 SAIGE GWAS,pmbb-nf-toolkit-saige-family,saige_variant_step2,"step2_{bgen,plink,pgen}_prefix + bgen_samplefile",SYN_SAIGE_EXTDATA_GENO,required,test input,"5 configs: plink1_grm, plink2_no_grm, bgen_no_grm, chunking, alt_major"
 SAIGE GWAS,pmbb-nf-toolkit-saige-family,saige_step1,step1_sparse_grm + samples,SYN_SAIGE_SPARSE_GRM,optional,test input,
